@@ -7,6 +7,10 @@ judge each one, and alerts them by email or desktop notification; it never appli
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)
 
+**Why it matters:** keyword alerts can't see the facts that decide fit, such as years required versus preferred,
+pay and sponsorship, because they sit in the posting text. Code filters and remembers; Claude judges fit from
+1 to 5 against a [written rubric](docs/scoring-rubric.md); the one outward action, an email, is guarded in code.
+
 ## What it does
 
 - Turns a short conversation ("product analyst roles, Pittsburgh or remote, nothing over six years' experience")
