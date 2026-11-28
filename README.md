@@ -35,6 +35,22 @@ pay and sponsorship, because they sit in the posting text. Code filters and reme
 | Dependencies | Python standard library only |
 | Tests | 209, no internet access |
 
+## My part
+
+Claude Code wrote most of the code under my direction and review. My part:
+
+- **Set up by conversation.** I specified that a person describes the search in plain language and Claude Code
+  writes the settings and the schedule, with no config file to edit, for an internship, new-grad or full-time
+  search.
+- **One email of picks.** I asked for an email update when a scan runs. With an address set, a run with picks
+  ends with a single email of the best postings, sent to the person's own address.
+- **Closed is a state.** I asked that a posting that closes be tracked rather than silently dropped, so each run
+  reports what is new, what closed and what reopened.
+- **Reviewed before publishing.** I had a separate agent review the repository for security before it went
+  public; its handling of posting text as untrusted input is covered by tests.
+
+The repository contains only synthetic example data.
+
 ## Quick start
 
 From a clone of this repository:
@@ -206,10 +222,6 @@ the list's format, its sector grouping and its per-system counts.
   check that picks come from the report, and password handling, including the known-mail-server check.
 - [docs/design-notes.md](docs/design-notes.md): why each rule exists.
 - [examples/report.sample.md](examples/report.sample.md): what one scan's output looks like.
-
-## How this was built
-
-I designed and specified this project and evaluated its results. Claude Code wrote most of the code under my direction and review. The repository contains only synthetic example data.
 
 ## License
 
