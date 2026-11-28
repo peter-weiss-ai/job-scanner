@@ -330,7 +330,7 @@ class Links(unittest.TestCase):
         self.assertEqual(scan.job_id("Lumen Health", f"https://jobs.example.com/lumen/{uuid.upper()}"), uuid)
         self.assertEqual(scan.job_id("Northwind Labs", "https://example.com/careers?gh_jid=4100006"), "northwindlabs:4100006")
         self.assertEqual(scan.job_id("Northwind Labs", "https://example.com/northwind/jobs/4100006"), "northwindlabs:4100006")
-        self.assertIsNone(scan.job_id("Staylist", "https://staylist.example/jobs/ml-intern"))
+        self.assertIsNone(scan.job_id("Contoso", "https://contoso.example/jobs/ml-intern"))
 
     def test_web_url_only_http(self):
         from shared import web_url

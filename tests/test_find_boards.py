@@ -123,18 +123,18 @@ class Lookups(unittest.TestCase):
 
     def test_zero_job_board_is_not_the_same_as_no_board(self):
         with TempDir() as d:
-            code, lines, _ = run(d, "--add", "Staylist", fetch=lookup_web({ASHBY_API + "staylist": {"jobs": []}}))
-            self.assertIn("found ashby 'staylist', but it lists no jobs right now", lines[0])
+            code, lines, _ = run(d, "--add", "Contoso", fetch=lookup_web({ASHBY_API + "contoso": {"jobs": []}}))
+            self.assertIn("found ashby 'contoso', but it lists no jobs right now", lines[0])
             self.assertEqual(code, 1, "nothing asked for could be added")
-            code, lines, _ = run(d, "--add", "Staylist")
-            self.assertTrue(lines[0].startswith("Staylist: no Greenhouse, Ashby or Lever board found."))
+            code, lines, _ = run(d, "--add", "Contoso")
+            self.assertTrue(lines[0].startswith("Contoso: no Greenhouse, Ashby or Lever board found."))
             self.assertEqual(code, 1)
             self.assertFalse((d / "boards.json").exists())
 
     def test_exit_status_when_some_are_found(self):
         web = lookup_web({GH_API + "northwindlabs/jobs": fixture("greenhouse.json")})
         with TempDir() as d:
-            code, lines, _ = run(d, "--add", "Northwind Labs", "Staylist", fetch=web)
+            code, lines, _ = run(d, "--add", "Northwind Labs", "Contoso", fetch=web)
             self.assertEqual(code, 0, "one of the two was added")
             self.assertEqual(len(read(d / "boards.json")["greenhouse"]), 1)
 

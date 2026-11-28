@@ -83,7 +83,7 @@ class Views(unittest.TestCase):
     def test_sources(self):
         _, lines, _ = run("--sources")
         self.assertEqual(lines[:2], [report.HEADER, "7 sources: 6 loaded, 1 failed. Open matches by source:"])
-        self.assertIn("Loaded with no matches (1): staylist", lines)
+        self.assertIn("Loaded with no matches (1): contoso", lines)
         self.assertEqual(lines[-1], "Failed: greenhouse:parcelry: HTTP 503")
 
     def test_boards_file_problems_are_listed_apart(self):

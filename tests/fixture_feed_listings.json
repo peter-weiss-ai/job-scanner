@@ -40,12 +40,12 @@
   "date_posted": 1801267200
  },
  {
-  "company_name": "Staylist",
+  "company_name": "Contoso",
   "title": "Machine Learning Intern",
   "locations": [
    "Pittsburgh, PA"
   ],
-  "url": "https://staylist.example/jobs/ml-intern",
+  "url": "https://contoso.example/jobs/ml-intern",
   "terms": [
    "Summer 2027"
   ],
@@ -96,12 +96,12 @@
   "date_posted": 1801267200
  },
  {
-  "company_name": "Staylist",
+  "company_name": "Contoso",
   "title": "PhD Research Intern, Data",
   "locations": [
    "Seattle, WA"
   ],
-  "url": "https://staylist.example/jobs/phd-intern",
+  "url": "https://contoso.example/jobs/phd-intern",
   "terms": [
    "Summer 2027"
   ],

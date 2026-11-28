@@ -96,7 +96,7 @@ EF_HOST = "careers.harborrobotics.example"
 
 SAMPLE_BOARDS = {
     "greenhouse": [["Northwind Labs", "northwindlabs"], ["Parcelry", "parcelry"]],
-    "ashby": [["Lumen Health", "lumenhealth"], ["Staylist", "staylist"]],
+    "ashby": [["Lumen Health", "lumenhealth"], ["Contoso", "contoso"]],
     "lever": [["Quill Analytics", "quillanalytics"]],
     "workday": [["Tidewater Bank", WD_HOST, "tidewaterbank", "TidewaterCareers"]],
     "eightfold": [["Harbor Robotics", EF_HOST, "harborrobotics.example"]],
@@ -107,11 +107,11 @@ RUN_2 = dt.datetime(2027, 2, 8, 13, 30, 0)
 PARCELRY = {"jobs": [{"id": 4300001, "title": "Product Analyst", "location": {"name": "Remote (US)"}, "offices": [],
                       "absolute_url": "https://careers.parcelry.example/jobs/4300001",
                       "first_published": "2027-01-12T09:00:00+00:00", "content": ""}]}
-STAYLIST = {"apiVersion": "1", "jobs": [
+CONTOSO = {"apiVersion": "1", "jobs": [
     {"id": "00000000-0000-4000-8000-000000000301", "title": "Senior Software Engineer", "location": "Pittsburgh, PA",
      "secondaryLocations": [], "workplaceType": "OnSite", "employmentType": "FullTime", "isListed": True,
-     "jobUrl": "https://jobs.staylist.example/00000000-0000-4000-8000-000000000301",
-     "publishedAt": "2027-01-28T15:00:00.000+00:00", "descriptionPlain": "Staylist is a fictional company.",
+     "jobUrl": "https://jobs.contoso.example/00000000-0000-4000-8000-000000000301",
+     "publishedAt": "2027-01-28T15:00:00.000+00:00", "descriptionPlain": "Contoso is a fictional company.",
      "compensation": {}}]}
 GONE_GREENHOUSE = {"id": 4100009, "title": "Product Analyst, Payments", "location": {"name": "Pittsburgh, PA"}, "offices": [],
                    "absolute_url": "https://careers.northwindlabs.example/jobs/4100009",
@@ -146,7 +146,7 @@ def sample_web(run):
         GH + "northwindlabs/jobs": gh,
         GH + "parcelry/jobs": parcelry,
         ASHBY + "lumenhealth": ashby,
-        ASHBY + "staylist": STAYLIST,
+        ASHBY + "contoso": CONTOSO,
         LEVER + "quillanalytics": lever,
         WD_BASE + "/jobs": wd,
         WD_BASE + "/job/": workday_posting,

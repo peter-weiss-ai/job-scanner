@@ -1,5 +1,5 @@
 {
- "run_id": "2027-02-08T13:30:00-dcbd652b",
+ "run_id": "2027-02-08T13:30:00-1f36dcb0",
  "date": "2027-02-08",
  "baseline": false,
  "job_type": [
@@ -7,8 +7,8 @@
  ],
  "sources_scanned": 7,
  "sources_ok": [
+  "ashby:contoso",
   "ashby:lumenhealth",
-  "ashby:staylist",
   "eightfold:careers.harborrobotics.example",
   "greenhouse:northwindlabs",
   "lever:quillanalytics",
