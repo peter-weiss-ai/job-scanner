@@ -37,17 +37,18 @@ pay and sponsorship, because they sit in the posting text. Code filters and reme
 
 ## My part
 
-Claude Code wrote most of the code under my direction and review. My part:
+I owned this project end to end: the spec, the design calls and the review. Claude Code wrote most of the code under
+my direction.
 
-- **Set up by conversation.** I specified that a person describes the search in plain language and Claude Code
-  writes the settings and the schedule, with no config file to edit, for an internship, new-grad or full-time
-  search.
-- **One email of picks.** I asked for an email update when a scan runs. With an address set, a run with picks
-  ends with a single email of the best postings, sent to the person's own address.
-- **Closed is a state.** I asked that a posting that closes be tracked rather than silently dropped, so each run
-  reports what is new, what closed and what reopened.
-- **Reviewed before publishing.** I had a separate agent review the repository for security before it went
-  public; its handling of posting text as untrusted input is covered by tests.
+- **Defined the product:** a Claude Code skill a person sets up by describing their search in plain language, for an
+  internship, new-grad or full-time search; Claude Code writes the settings and the schedule, with no config file to
+  edit.
+- **Directed the architecture:** code filters and remembers, Claude judges fit from 1 to 5 against a written rubric,
+  and the one outward action, an email of the picks to the person's own address, is guarded in code.
+- **Specified the state model:** a posting that closes is tracked, not silently dropped, so each run reports what is
+  new, what closed and what reopened.
+- **Required a security review before publishing,** by a separate agent; posting text is handled as untrusted input,
+  and tests cover it.
 
 The repository contains only synthetic example data.
 
