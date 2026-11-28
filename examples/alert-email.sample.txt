@@ -1,0 +1,37 @@
+To: jordan@example.com
+From: jordan@example.com
+Subject: [Job scanner] 4 picks from 5 new jobs: Quill Analytics, Tidewater Bank, Northwind Labs and more
+(dry run: nothing sent; desktop notification setting: on, Mac only)
+
+Hi Jordan,
+
+5 new jobs matched your settings in the 2027-02-08 scan. These 4 look like the best fits.
+
+1. Quill Analytics – Product Analyst, Client Insights
+   Pittsburgh, Pennsylvania · $105–125k · posted 2027-02-04 · fit 4/5
+   Why: Product analytics in Pittsburgh, hybrid; the 4+ years asked fits, and travel of up to 20% is under the 25% limit.
+   Check: travel: Travel up to 20% to client sites
+   https://jobs.quillanalytics.example/00000000-0000-4000-8000-000000000201
+
+2. Tidewater Bank – Product Analyst, Digital Banking
+   Pittsburgh, PA · posted 2027-02-03 · fit 4/5
+   Why: Product analytics in Pittsburgh. The visa flag doesn't apply (no sponsorship needed); pay isn't stated.
+   Check: may not sponsor visas
+   https://tidewaterbank.wd5.myworkdayjobs.example/TidewaterCareers/job/Pittsburgh-PA/Product-Analyst--Digital-Banking_R1001
+
+3. Northwind Labs – Senior Product Analyst
+   Remote - US · $140–165k · posted 2027-02-03 · fit 3/5
+   Why: Remote and centered on experiment design, but it asks 6+ years against four.
+   https://careers.northwindlabs.example/jobs/4100002
+
+4. Lumen Health – Product Analyst II
+   Remote · $95–105k · posted 2027-02-02 · fit 3/5
+   Why: Remote consumer health product work, but the posted range tops out below the pay floor.
+   Check: pay under your floor
+   https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000101
+
+No longer posted (2): Northwind Labs – Product Analyst, Payments; Quill Analytics – Lead Data Analyst
+
+Didn't load this time, will be tried again next run: parcelry.
+
+Sent by the job scanner on your computer. It never applies to anything for you.

@@ -1,0 +1,14 @@
+[
+ {"url": "https://jobs.quillanalytics.example/00000000-0000-4000-8000-000000000201",
+  "why": "Product analytics in Pittsburgh, hybrid; the 4+ years asked fits, and travel of up to 20% is under the 25% limit.",
+  "fit": 4},
+ {"url": "https://tidewaterbank.wd5.myworkdayjobs.example/TidewaterCareers/job/Pittsburgh-PA/Product-Analyst--Digital-Banking_R1001",
+  "why": "Product analytics in Pittsburgh. The visa flag doesn't apply (no sponsorship needed); pay isn't stated.",
+  "fit": 4},
+ {"url": "https://careers.northwindlabs.example/jobs/4100002",
+  "why": "Remote and centered on experiment design, but it asks 6+ years against four.",
+  "fit": 3},
+ {"url": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000101",
+  "why": "Remote consumer health product work, but the posted range tops out below the pay floor.",
+  "fit": 3}
+]

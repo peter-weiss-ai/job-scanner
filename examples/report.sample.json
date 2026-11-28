@@ -1,0 +1,271 @@
+{
+ "run_id": "2027-02-08T13:30:00-dcbd652b",
+ "date": "2027-02-08",
+ "baseline": false,
+ "job_type": [
+  "full_time"
+ ],
+ "sources_scanned": 7,
+ "sources_ok": [
+  "ashby:lumenhealth",
+  "ashby:staylist",
+  "eightfold:careers.harborrobotics.example",
+  "greenhouse:northwindlabs",
+  "lever:quillanalytics",
+  "workday:tidewaterbank/TidewaterCareers"
+ ],
+ "errors": [
+  "greenhouse:parcelry: HTTP 503"
+ ],
+ "config_problems": [],
+ "open_matching_roles": 8,
+ "settings_changed": false,
+ "source_counts": {
+  "ashby:lumenhealth": 2,
+  "eightfold:careers.harborrobotics.example": 1,
+  "greenhouse:northwindlabs": 2,
+  "greenhouse:parcelry": 1,
+  "lever:quillanalytics": 1,
+  "workday:tidewaterbank/TidewaterCareers": 1
+ },
+ "skipped": {
+  "older_than_max_age_days": 1,
+  "link_not_http": 0
+ },
+ "carried_over": 0,
+ "new_roles": [
+  {
+   "company": "Quill Analytics",
+   "title": "Product Analyst, Client Insights",
+   "kind": "full_time",
+   "term": "",
+   "location": "Pittsburgh, Pennsylvania",
+   "where": "local",
+   "place": "Pittsburgh",
+   "url": "https://jobs.quillanalytics.example/00000000-0000-4000-8000-000000000201",
+   "pay_min": 105000,
+   "pay_max": 125000,
+   "pay_unit": "year",
+   "pay": "$105–125k",
+   "posted": "2027-02-04",
+   "src": "lever:quillanalytics",
+   "min_years": 4,
+   "adv_degree_required": false,
+   "degree_lines": [],
+   "years_lines": [
+    "4+ years of experience in analytics or consulting"
+   ],
+   "travel_lines": [
+    "Travel up to 20% to client sites"
+   ],
+   "grad_lines": [],
+   "auth_lines": [
+    "We sponsor visas for this role."
+   ],
+   "no_sponsorship": false,
+   "citizenship_required": false,
+   "first_seen": "2027-02-08",
+   "last_seen": "2027-02-08",
+   "status": "open",
+   "flags": [
+    "travel: Travel up to 20% to client sites"
+   ]
+  },
+  {
+   "company": "Tidewater Bank",
+   "title": "Product Analyst, Digital Banking",
+   "kind": "full_time",
+   "term": "",
+   "location": "Pittsburgh, PA",
+   "where": "local",
+   "place": "Pittsburgh",
+   "url": "https://tidewaterbank.wd5.myworkdayjobs.example/TidewaterCareers/job/Pittsburgh-PA/Product-Analyst--Digital-Banking_R1001",
+   "pay_min": null,
+   "pay_max": null,
+   "pay_unit": null,
+   "pay": "",
+   "posted": "2027-02-03",
+   "src": "workday:tidewaterbank/TidewaterCareers",
+   "min_years": 2,
+   "adv_degree_required": false,
+   "degree_lines": [],
+   "years_lines": [
+    "2+ years of experience in product or data analysis."
+   ],
+   "travel_lines": [],
+   "grad_lines": [],
+   "auth_lines": [
+    "Tidewater Bank is unable to sponsor employment visas for this position."
+   ],
+   "no_sponsorship": true,
+   "citizenship_required": false,
+   "first_seen": "2027-02-08",
+   "last_seen": "2027-02-08",
+   "status": "open",
+   "flags": [
+    "may not sponsor visas"
+   ]
+  },
+  {
+   "company": "Northwind Labs",
+   "title": "Senior Product Analyst",
+   "kind": "full_time",
+   "term": "",
+   "location": "Remote - US",
+   "where": "remote",
+   "place": "",
+   "url": "https://careers.northwindlabs.example/jobs/4100002",
+   "pay_min": 140000.0,
+   "pay_max": 165000.0,
+   "pay_unit": "year",
+   "pay": "$140–165k",
+   "posted": "2027-02-03",
+   "src": "greenhouse:northwindlabs",
+   "min_years": 6,
+   "adv_degree_required": false,
+   "degree_lines": [
+    "A master's degree is a plus"
+   ],
+   "years_lines": [
+    "6+ years of professional experience with SQL and experimentation"
+   ],
+   "travel_lines": [],
+   "grad_lines": [],
+   "auth_lines": [],
+   "no_sponsorship": false,
+   "citizenship_required": false,
+   "first_seen": "2027-02-08",
+   "last_seen": "2027-02-08",
+   "status": "open",
+   "flags": []
+  },
+  {
+   "company": "Lumen Health",
+   "title": "Product Analyst II",
+   "kind": "full_time",
+   "term": "",
+   "location": "Remote",
+   "where": "remote",
+   "place": "",
+   "url": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000101",
+   "pay_min": 95000.0,
+   "pay_max": 105000.0,
+   "pay_unit": "year",
+   "pay": "$95–105k",
+   "posted": "2027-02-02",
+   "src": "ashby:lumenhealth",
+   "min_years": 3,
+   "adv_degree_required": false,
+   "degree_lines": [],
+   "years_lines": [
+    "3+ years of experience in product analytics."
+   ],
+   "travel_lines": [],
+   "grad_lines": [],
+   "auth_lines": [],
+   "no_sponsorship": false,
+   "citizenship_required": false,
+   "first_seen": "2027-02-08",
+   "last_seen": "2027-02-08",
+   "status": "open",
+   "flags": [
+    "pay under your floor"
+   ]
+  },
+  {
+   "company": "Lumen Health",
+   "title": "Clinical Data Analyst",
+   "kind": "full_time",
+   "term": "",
+   "location": "Remote",
+   "where": "remote",
+   "place": "",
+   "url": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000102",
+   "pay_min": null,
+   "pay_max": null,
+   "pay_unit": null,
+   "pay": "",
+   "posted": "2027-02-01",
+   "src": "ashby:lumenhealth",
+   "min_years": 8,
+   "adv_degree_required": true,
+   "degree_lines": [
+    "Master's degree in public health, biostatistics or a related field required."
+   ],
+   "years_lines": [
+    "8+ years of experience working with clinical data."
+   ],
+   "travel_lines": [
+    "Up to 10% travel to clinics."
+   ],
+   "grad_lines": [],
+   "auth_lines": [],
+   "no_sponsorship": false,
+   "citizenship_required": false,
+   "first_seen": "2027-02-08",
+   "last_seen": "2027-02-08",
+   "status": "open",
+   "flags": [
+    "asks 8+ yrs",
+    "advanced degree listed",
+    "travel: Up to 10% travel to clinics."
+   ]
+  }
+ ],
+ "closed_roles": [
+  {
+   "company": "Northwind Labs",
+   "title": "Product Analyst, Payments",
+   "kind": "full_time",
+   "term": "",
+   "location": "Pittsburgh, PA",
+   "where": "local",
+   "place": "Pittsburgh",
+   "url": "https://careers.northwindlabs.example/jobs/4100009",
+   "pay_min": null,
+   "pay_max": null,
+   "pay_unit": null,
+   "pay": "",
+   "posted": "2027-01-15",
+   "src": "greenhouse:northwindlabs",
+   "first_seen": "2027-02-01",
+   "last_seen": "2027-02-01",
+   "status": "closed",
+   "flags": [],
+   "closed_on": "2027-02-08",
+   "closed_reason": "not_listed"
+  },
+  {
+   "company": "Quill Analytics",
+   "title": "Lead Data Analyst",
+   "kind": "full_time",
+   "term": "",
+   "location": "Remote",
+   "where": "remote",
+   "place": "",
+   "url": "https://jobs.quillanalytics.example/00000000-0000-4000-8000-000000000203",
+   "pay_min": null,
+   "pay_max": null,
+   "pay_unit": null,
+   "pay": "",
+   "posted": "2027-01-25",
+   "src": "lever:quillanalytics",
+   "min_years": null,
+   "adv_degree_required": false,
+   "degree_lines": [],
+   "years_lines": [],
+   "travel_lines": [],
+   "grad_lines": [],
+   "auth_lines": [],
+   "no_sponsorship": false,
+   "citizenship_required": false,
+   "first_seen": "2027-02-01",
+   "last_seen": "2027-02-01",
+   "status": "closed",
+   "flags": [],
+   "closed_on": "2027-02-08",
+   "closed_reason": "not_listed"
+  }
+ ],
+ "source_removed_roles": []
+}

@@ -1,0 +1,25 @@
+{
+ "total": 3,
+ "jobPostings": [
+  {
+   "title": "Product Analyst, Digital Banking",
+   "externalPath": "/job/Pittsburgh-PA/Product-Analyst--Digital-Banking_R1001",
+   "locationsText": "Pittsburgh, PA",
+   "postedOn": "Posted 5 Days Ago",
+   "remoteType": "Hybrid"
+  },
+  {
+   "title": "Data Analyst",
+   "externalPath": "/job/Remote-USA/Data-Analyst_R1002",
+   "locationsText": "Remote, USA",
+   "postedOn": "Posted 30+ Days Ago",
+   "remoteType": "Remote"
+  },
+  {
+   "title": "Branch Manager",
+   "externalPath": "/job/Pittsburgh-PA/Branch-Manager_R1003",
+   "locationsText": "Pittsburgh, PA",
+   "postedOn": "Posted Today"
+  }
+ ]
+}

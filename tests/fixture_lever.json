@@ -1,0 +1,48 @@
+[
+ {
+  "id": "00000000-0000-4000-8000-000000000201",
+  "text": "Product Analyst, Client Insights",
+  "categories": {
+   "location": "Pittsburgh, Pennsylvania",
+   "allLocations": [
+    "Pittsburgh, Pennsylvania"
+   ],
+   "commitment": "Full-time",
+   "team": "Analytics"
+  },
+  "workplaceType": "hybrid",
+  "hostedUrl": "https://jobs.quillanalytics.example/00000000-0000-4000-8000-000000000201",
+  "createdAt": 1801699200000,
+  "salaryRange": {
+   "min": 105000,
+   "max": 125000,
+   "currency": "USD",
+   "interval": "per-year-salary"
+  },
+  "descriptionPlain": "Quill Analytics is a fictional company used in this project's tests. Turn client product data into recommendations.",
+  "lists": [
+   {
+    "text": "What you'll need",
+    "content": "<li>4+ years of experience in analytics or consulting</li><li>Travel up to 20% to client sites</li>"
+   }
+  ],
+  "additionalPlain": "We sponsor visas for this role."
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000202",
+  "text": "Data Analyst (Contract)",
+  "categories": {
+   "location": "Remote",
+   "allLocations": [
+    "Remote"
+   ],
+   "commitment": "Contract"
+  },
+  "workplaceType": "remote",
+  "hostedUrl": "https://jobs.quillanalytics.example/00000000-0000-4000-8000-000000000202",
+  "createdAt": 1801699200000,
+  "descriptionPlain": "Quill Analytics is a fictional company used in this project's tests.",
+  "lists": [],
+  "additionalPlain": ""
+ }
+]

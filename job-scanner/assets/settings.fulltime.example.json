@@ -1,0 +1,30 @@
+{
+  "name": "",
+  "job_type": "full_time",
+  "title_keywords": ["software engineer", "backend engineer", "platform engineer"],
+  "exclude_title_words": ["staff", "principal", "manager", "intern", "contract"],
+  "search_terms": ["software engineer", "backend engineer"],
+  "locations": {
+    "anywhere_us": false,
+    "remote_us": true,
+    "places": ["Raleigh"]
+  },
+  "feeds": [],
+  "max_age_days": 60,
+  "min_salary": 140000,
+  "max_years_required": 7,
+  "about_me": "Example, to be replaced: current role and team, years of experience, main languages and systems, degree, work authorization. Claude uses this to judge fit.",
+  "must_haves": "Example, to be replaced: backend or platform work; remote or Raleigh.",
+  "nice_to_haves": "Example, to be replaced: developer tools or infrastructure products.",
+  "deal_breakers": "Example, to be replaced: on-call every other week; mostly front-end work.",
+  "alerts": {
+    "cadence": "",
+    "email_to": "",
+    "email_from": "",
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 465,
+    "smtp_security": "ssl",
+    "send_when_nothing_new": false,
+    "desktop_notification": true
+  }
+}

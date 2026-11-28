@@ -1,0 +1,38 @@
+{
+  "name": "",
+  "job_type": "internship",
+  "terms": ["Summer 2027"],
+  "degree_level": "masters",
+  "title_keywords": ["product", "UX", "design", "user research"],
+  "exclude_title_words": ["hardware", "sales", "mechanical"],
+  "search_terms": ["product intern", "UX design intern", "user research intern"],
+  "locations": {
+    "anywhere_us": true,
+    "remote_us": true,
+    "places": ["Boston", "Raleigh"]
+  },
+  "feeds": [
+    {
+      "name": "SimplifyJobs Summer 2027 internships",
+      "url": "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json",
+      "kind": "internship",
+      "categories": ["Product"]
+    }
+  ],
+  "max_age_days": null,
+  "min_pay_hourly": 25,
+  "about_me": "Example, to be replaced: school, year and graduation date, program, key skills and projects, work authorization. Claude uses this to judge fit.",
+  "must_haves": "Example, to be replaced: a product, UX or research internship with a real project.",
+  "nice_to_haves": "Example, to be replaced: health or education products.",
+  "deal_breakers": "Example, to be replaced: unpaid.",
+  "alerts": {
+    "cadence": "",
+    "email_to": "",
+    "email_from": "",
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 465,
+    "smtp_security": "ssl",
+    "send_when_nothing_new": false,
+    "desktop_notification": true
+  }
+}

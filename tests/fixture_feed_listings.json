@@ -1,0 +1,170 @@
+[
+ {
+  "company_name": "Northwind Labs",
+  "title": "Data Science Intern, Summer 2027",
+  "locations": [
+   "Pittsburgh, PA"
+  ],
+  "url": "https://northwindlabs.example/careers/4100006?utm_source=Simplify",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Bachelor's",
+   "Master's"
+  ],
+  "category": "AI/ML/Data",
+  "sponsorship": "Does Not Offer Sponsorship",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1800835200
+ },
+ {
+  "company_name": "Harbor Robotics",
+  "title": "Software Engineering Intern",
+  "locations": [
+   "Seattle, WA",
+   "Remote in USA"
+  ],
+  "url": "https://careers.harborrobotics.example/careers/job/777",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Bachelor's"
+  ],
+  "category": "Software",
+  "sponsorship": "Offers Sponsorship",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Staylist",
+  "title": "Machine Learning Intern",
+  "locations": [
+   "Pittsburgh, PA"
+  ],
+  "url": "https://staylist.example/jobs/ml-intern",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Master's",
+   "PhD"
+  ],
+  "category": "AI/ML/Data",
+  "sponsorship": "U.S. Citizenship is Required",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Quill Analytics",
+  "title": "Data Analyst Intern",
+  "locations": [
+   "Toronto, ON"
+  ],
+  "url": "https://quill.example/jobs/da-intern",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Bachelor's"
+  ],
+  "category": "AI/ML/Data",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Lumen Health",
+  "title": "Machine Learning Intern",
+  "locations": [
+   "Remote in USA"
+  ],
+  "url": "https://lumen.example/jobs/ml-intern-fall",
+  "terms": [
+   "Fall 2026"
+  ],
+  "degrees": [
+   "Bachelor's"
+  ],
+  "category": "AI/ML/Data",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Staylist",
+  "title": "PhD Research Intern, Data",
+  "locations": [
+   "Seattle, WA"
+  ],
+  "url": "https://staylist.example/jobs/phd-intern",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "PhD"
+  ],
+  "category": "AI/ML/Data",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Parcelry",
+  "title": "Data Intern",
+  "locations": [
+   "Pittsburgh, PA"
+  ],
+  "url": "javascript:alert(1)",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Bachelor's"
+  ],
+  "category": "AI/ML/Data",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Tidewater Bank",
+  "title": "Data Analytics Intern",
+  "locations": [
+   "Pittsburgh, PA"
+  ],
+  "url": "https://tidewater.example/jobs/1",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Bachelor's"
+  ],
+  "category": "AI/ML/Data",
+  "active": false,
+  "is_visible": true,
+  "date_posted": 1801267200
+ },
+ {
+  "company_name": "Harbor Robotics",
+  "title": "Data Platform Intern",
+  "locations": [
+   "Pittsburgh, PA"
+  ],
+  "url": "https://careers.harborrobotics.example/careers/job/778",
+  "terms": [
+   "Summer 2027"
+  ],
+  "degrees": [
+   "Bachelor's"
+  ],
+  "category": "Hardware",
+  "active": true,
+  "is_visible": true,
+  "date_posted": 1801267200
+ }
+]

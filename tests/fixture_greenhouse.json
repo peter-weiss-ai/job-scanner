@@ -1,0 +1,93 @@
+{
+ "jobs": [
+  {
+   "id": 4100001,
+   "title": "Product Analyst",
+   "location": {
+    "name": "Pittsburgh, PA"
+   },
+   "offices": [
+    {
+     "name": "Pittsburgh"
+    }
+   ],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100001",
+   "first_published": "2027-01-20T10:00:00+00:00",
+   "updated_at": "2027-01-25T10:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": "&lt;p&gt;Northwind Labs is a fictional company used in this project's tests. You will own product analytics for our scheduling app.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;3+ years of experience in product analytics&lt;/li&gt;&lt;li&gt;Bachelor's degree in a quantitative field, or equivalent experience&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;The base pay range for this role is $115,000 - $135,000.&lt;/p&gt;"
+  },
+  {
+   "id": 4100002,
+   "title": "Senior Product Analyst",
+   "location": {
+    "name": "Remote - US"
+   },
+   "offices": [],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100002",
+   "first_published": "2027-02-03T09:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": "&lt;p&gt;Northwind Labs is a fictional company used in this project's tests. Lead experiment design across the product.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;6+ years of professional experience with SQL and experimentation&lt;/li&gt;&lt;li&gt;A master's degree is a plus&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Salary range: $140,000 - $165,000 per year.&lt;/p&gt;"
+  },
+  {
+   "id": 4100003,
+   "title": "Data Analyst, Growth",
+   "location": {
+    "name": "Seattle, WA"
+   },
+   "offices": [],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100003",
+   "first_published": "2027-02-01T09:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": "&lt;p&gt;On site in Seattle.&lt;/p&gt;"
+  },
+  {
+   "id": 4100004,
+   "title": "Product Analytics Lead",
+   "location": {
+    "name": "London, United Kingdom"
+   },
+   "offices": [],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100004",
+   "first_published": "2027-02-01T09:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": ""
+  },
+  {
+   "id": 4100005,
+   "title": "Product Analytics Manager",
+   "location": {
+    "name": "Remote - US"
+   },
+   "offices": [],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100005",
+   "first_published": "2027-02-01T09:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": ""
+  },
+  {
+   "id": 4100006,
+   "title": "Data Science Intern, Summer 2027",
+   "location": {
+    "name": "Pittsburgh, PA"
+   },
+   "offices": [],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100006",
+   "first_published": "2027-01-25T09:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": "&lt;p&gt;Northwind Labs is a fictional company used in this project's tests. A twelve-week internship.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Currently pursuing a bachelor's or master's degree, graduating between December 2027 and June 2028&lt;/li&gt;&lt;li&gt;We are unable to provide visa sponsorship for this internship&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Pay: $42 - $48 per hour.&lt;/p&gt;"
+  },
+  {
+   "id": 4100007,
+   "title": "Database Administrator",
+   "location": {
+    "name": "Remote - US"
+   },
+   "offices": [],
+   "absolute_url": "https://careers.northwindlabs.example/jobs/4100007",
+   "first_published": "2027-02-02T09:00:00+00:00",
+   "company_name": "Northwind Labs",
+   "content": ""
+  }
+ ]
+}

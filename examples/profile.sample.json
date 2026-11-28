@@ -1,0 +1,30 @@
+{
+  "name": "Jordan Rivera",
+  "job_type": "full_time",
+  "title_keywords": ["product analyst", "product analytics", "data analyst"],
+  "exclude_title_words": ["intern", "director", "principal", "manager"],
+  "search_terms": ["product analyst", "data analyst"],
+  "locations": {
+    "anywhere_us": false,
+    "remote_us": true,
+    "places": ["Pittsburgh"]
+  },
+  "feeds": [],
+  "max_age_days": 45,
+  "min_salary": 110000,
+  "max_years_required": 6,
+  "about_me": "Fictional sample person. Product analyst with four years at a consumer subscription app: SQL, Python, A/B test design and dashboards. BS in economics. US citizen; no sponsorship needed.",
+  "must_haves": "Hands-on product or experimentation analytics. Remote, or in Pittsburgh.",
+  "nice_to_haves": "Consumer or health products; a team that ships experiments every week.",
+  "deal_breakers": "Mostly reporting with no product work; more than 25% travel.",
+  "alerts": {
+    "cadence": "Fridays at 1:30pm",
+    "email_to": "jordan@example.com",
+    "email_from": "jordan@example.com",
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 465,
+    "smtp_security": "ssl",
+    "send_when_nothing_new": false,
+    "desktop_notification": true
+  }
+}

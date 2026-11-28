@@ -1,0 +1,24 @@
+{
+ "/job/Pittsburgh-PA/Product-Analyst--Digital-Banking_R1001": {
+  "jobPostingInfo": {
+   "title": "Product Analyst, Digital Banking",
+   "location": "Pittsburgh, PA",
+   "additionalLocations": [],
+   "timeType": "Full time",
+   "remoteType": "Hybrid",
+   "startDate": "2027-02-03",
+   "jobDescription": "<p>Tidewater Bank is a fictional company used in this project's tests.</p><p>2+ years of experience in product or data analysis.</p><p>Tidewater Bank is unable to sponsor employment visas for this position.</p>"
+  }
+ },
+ "/job/Remote-USA/Data-Analyst_R1002": {
+  "jobPostingInfo": {
+   "title": "Data Analyst",
+   "location": "Remote, USA",
+   "additionalLocations": [],
+   "timeType": "Full time",
+   "remoteType": "Remote",
+   "startDate": "2026-12-01",
+   "jobDescription": "<p>Tidewater Bank is a fictional company used in this project's tests.</p>"
+  }
+ }
+}

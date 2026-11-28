@@ -1,0 +1,61 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "00000000-0000-4000-8000-000000000101",
+   "title": "Product Analyst II",
+   "location": "Remote",
+   "secondaryLocations": [],
+   "workplaceType": "Remote",
+   "employmentType": "FullTime",
+   "isListed": true,
+   "jobUrl": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000101",
+   "publishedAt": "2027-02-02T15:00:00.000+00:00",
+   "descriptionPlain": "Lumen Health is a fictional company used in this project's tests.\nAnalyze how members use our care app.\n3+ years of experience in product analytics.",
+   "compensation": {
+    "compensationTierSummary": "$95K – $105K • Offers Equity"
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000102",
+   "title": "Clinical Data Analyst",
+   "location": "Remote",
+   "secondaryLocations": [],
+   "workplaceType": "Remote",
+   "employmentType": "FullTime",
+   "isListed": true,
+   "jobUrl": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000102",
+   "publishedAt": "2027-02-01T15:00:00.000+00:00",
+   "descriptionPlain": "Lumen Health is a fictional company used in this project's tests.\nMaster's degree in public health, biostatistics or a related field required.\n8+ years of experience working with clinical data.\nUp to 10% travel to clinics.",
+   "compensation": {
+    "compensationTierSummary": ""
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000103",
+   "title": "Data Analyst, Care Operations",
+   "location": "Boston, MA",
+   "secondaryLocations": [],
+   "workplaceType": "Hybrid",
+   "employmentType": "FullTime",
+   "isListed": true,
+   "jobUrl": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000103",
+   "publishedAt": "2027-02-01T15:00:00.000+00:00",
+   "descriptionPlain": "Lumen Health is a fictional company used in this project's tests.",
+   "compensation": {}
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000104",
+   "title": "Product Analyst, Pharmacy",
+   "location": "Remote",
+   "secondaryLocations": [],
+   "workplaceType": "Remote",
+   "employmentType": "FullTime",
+   "isListed": false,
+   "jobUrl": "https://jobs.lumenhealth.example/00000000-0000-4000-8000-000000000104",
+   "publishedAt": "2027-02-01T15:00:00.000+00:00",
+   "descriptionPlain": "Lumen Health is a fictional company used in this project's tests.",
+   "compensation": {}
+  }
+ ]
+}

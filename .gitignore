@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# A data folder made while trying the examples (see the README)
+demo/
+
+# Scanner data, if a data folder is ever pointed inside the repository
+settings.json
+boards.json
+state.json
+report.json
+report.md
+matches.csv
+picks.json
+alert_state.json
+cron.log
+.smtp_password
+*.tmp
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Release archives are built from the tree, not committed
+*.zip
