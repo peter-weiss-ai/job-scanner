@@ -211,6 +211,8 @@ the list's format, its sector grouping and its per-system counts.
 
 Designed by me, built with Claude Code. The repository contains only synthetic example data.
 
+More projects: [github.com/peter-weiss-ai](https://github.com/peter-weiss-ai).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
