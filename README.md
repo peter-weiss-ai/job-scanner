@@ -7,6 +7,10 @@ judge each one, and alerts them by email or desktop notification; it never appli
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)
 
+![matches.csv opened as a sheet: one row per new match with company, title, where, pay, flags and link](docs/images/sheet.svg)
+
+**[A one-minute walkthrough →](docs/DEMO.md)**
+
 **Why it matters:** keyword alerts can't see the facts that decide fit, such as years required versus preferred,
 pay and sponsorship, because they sit in the posting text. Code filters and remembers; Claude judges fit from
 1 to 5 against a [written rubric](docs/scoring-rubric.md); the one outward action, an email, is guarded in code.
@@ -129,7 +133,7 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 209 tests without internet access (the HTTP getter's own tests
+`python3 -m unittest discover -s tests -v` runs 210 tests without internet access (the HTTP getter's own tests
 use a small server on 127.0.0.1). CI runs them on Python 3.10 and 3.13 on Linux, and before publishing they were also run
 locally on 3.9 and 3.13 on macOS. They cover:
 
@@ -153,7 +157,8 @@ locally on 3.9 and 3.13 on macOS. They cover:
   picks, a failed send carried into the next scan, a mail server outside the known providers, settings of the
   wrong type), and `find_boards.py` link parsing, look-alike boards and empty boards;
 - that the files in `examples/` are real output: `tests/test_examples.py` rebuilds the sample report and the
-  dry-run email from the fixtures and compares them byte for byte;
+  dry-run email from the fixtures and compares them byte for byte, and checks that the images in `docs/images/` are
+  redrawn from those same files;
 - repository hygiene: no personal paths or ids, only example email addresses, no invisible characters, no
   instruction-override wording that would trip a prompt-injection scanner, and every web-derived command-line
   value in the instructions in single quotes.

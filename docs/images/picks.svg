@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="398" viewBox="0 0 1000 398" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Claude's picks with fit scores and reasons">
+<rect width="100%" height="100%" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="28.0" y="38.0" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">picks.json</text>
+<text x="108.0" y="38.0" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">Claude's fit score from 1 to 5, with one line on why; 3 and up are emailed</text>
+<rect x="28" y="52" width="48" height="26" rx="13" fill="#1a7f37"/>
+<text x="52.0" y="70.0" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4/5</text>
+<text x="92.0" y="70.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Quill Analytics · Product Analyst, Client Insights</text>
+<text x="92.0" y="90.0" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">Pittsburgh, Pennsylvania · $105–125k</text>
+<text x="92.0" y="112.0" font-size="13" font-weight="400" fill="#1f2328" text-anchor="start">Product analytics in Pittsburgh, hybrid; the 4+ years asked fits, and travel of up to 20% is under the 25% limit.</text>
+<rect x="28" y="135" width="48" height="26" rx="13" fill="#1a7f37"/>
+<text x="52.0" y="153.0" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4/5</text>
+<text x="92.0" y="153.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Tidewater Bank · Product Analyst, Digital Banking</text>
+<text x="92.0" y="173.0" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">Pittsburgh, PA · pay not stated</text>
+<text x="92.0" y="195.0" font-size="13" font-weight="400" fill="#1f2328" text-anchor="start">Product analytics in Pittsburgh. The visa flag doesn't apply (no sponsorship needed); pay isn't stated.</text>
+<rect x="28" y="218" width="48" height="26" rx="13" fill="#9a6700"/>
+<text x="52.0" y="236.0" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3/5</text>
+<text x="92.0" y="236.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Northwind Labs · Senior Product Analyst</text>
+<text x="92.0" y="256.0" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">Remote - US · $140–165k</text>
+<text x="92.0" y="278.0" font-size="13" font-weight="400" fill="#1f2328" text-anchor="start">Remote and centered on experiment design, but it asks 6+ years against four.</text>
+<rect x="28" y="301" width="48" height="26" rx="13" fill="#9a6700"/>
+<text x="52.0" y="319.0" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3/5</text>
+<text x="92.0" y="319.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Lumen Health · Product Analyst II</text>
+<text x="92.0" y="339.0" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">Remote · $95–105k</text>
+<text x="92.0" y="361.0" font-size="13" font-weight="400" fill="#1f2328" text-anchor="start">Remote consumer health product work, but the posted range tops out below the pay floor.</text>
+</svg>

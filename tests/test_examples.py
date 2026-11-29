@@ -52,6 +52,13 @@ class Examples(unittest.TestCase):
         self.assertIn("(dry run: nothing sent", text)
         self.assertLess(text.index("Quill Analytics –"), text.index("Lumen Health –"))
 
+    def test_demo_images_are_current(self):
+        sys.path.insert(0, str(EXAMPLES.parent / "docs"))
+        import make_demo_images
+        with captured() as (out, err):
+            rc = make_demo_images.main(["--check"])
+        self.assertEqual(rc, 0, "run python3 docs/make_demo_images.py")
+
 
 if __name__ == "__main__":
     if "--write" in sys.argv:
