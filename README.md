@@ -35,23 +35,6 @@ pay and sponsorship, because they sit in the posting text. Code filters and reme
 | Dependencies | Python standard library only |
 | Tests | 209, no internet access |
 
-## My part
-
-I owned this project end to end: the spec, the design calls and the review. Claude Code wrote most of the code under
-my direction.
-
-- **Defined the product:** a Claude Code skill a person sets up by describing their search in plain language, for an
-  internship, new-grad or full-time search; Claude Code writes the settings and the schedule, with no config file to
-  edit.
-- **Directed the architecture:** code filters and remembers, Claude judges fit from 1 to 5 against a written rubric,
-  and the one outward action, an email of the picks to the person's own address, is guarded in code.
-- **Specified the state model:** a posting that closes is tracked, not silently dropped, so each run reports what is
-  new, what closed and what reopened.
-- **Required a security review before publishing,** by a separate agent; posting text is handled as untrusted input,
-  and tests cover it.
-
-The repository contains only synthetic example data.
-
 ## Quick start
 
 From a clone of this repository:
@@ -223,6 +206,10 @@ the list's format, its sector grouping and its per-system counts.
   check that picks come from the report, and password handling, including the known-mail-server check.
 - [docs/design-notes.md](docs/design-notes.md): why each rule exists.
 - [examples/report.sample.md](examples/report.sample.md): what one scan's output looks like.
+
+## Credits
+
+Designed by me, built with Claude Code. The repository contains only synthetic example data.
 
 ## License
 
