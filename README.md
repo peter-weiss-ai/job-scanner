@@ -9,7 +9,7 @@ judge each one, and alerts them by email or desktop notification; it never appli
 
 ![matches.csv opened as a sheet: one row per new match with company, title, where, pay, flags and link](docs/images/sheet.svg)
 
-**[A one-minute walkthrough →](docs/DEMO.md)**
+**[See a scan, from settings to picks →](docs/DEMO.md)**
 
 **Why it matters:** keyword alerts can't see the facts that decide fit, such as years required versus preferred,
 pay and sponsorship, because they sit in the posting text. Code filters and remembers; Claude judges fit from

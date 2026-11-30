@@ -1,8 +1,9 @@
 # Demo
 
-A one-minute tour, using the fictional person and the seven made-up companies the tests use. Every image here is
-drawn from the files in [examples/](../examples/) by [make_demo_images.py](make_demo_images.py), and a test checks
-they match.
+One scan on sample data: a request turned into settings, new postings logged to a sheet, and Claude's fit scores for
+them. The person and the seven companies are the made-up ones the tests use.
+[make_demo_images.py](make_demo_images.py) draws each image from the files in [examples/](../examples/), and a test
+fails if an image no longer matches them.
 
 ## 1. Describe the search
 
