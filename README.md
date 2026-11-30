@@ -1,7 +1,7 @@
 # Job scanner
 
-A Claude Code skill that watches company job boards for new postings that fit a person's settings, has Claude
-judge each one, and alerts them by email or desktop notification; it never applies to anything or contacts anyone.
+A Claude Code skill that watches company job boards for new postings that fit a person's settings, has Claude judge
+each one, and sends the best by email or desktop notification. It never applies to anything or contacts anyone.
 
 [![tests](https://github.com/peter-weiss-ai/job-scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/peter-weiss-ai/job-scanner/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,11 +11,10 @@ judge each one, and alerts them by email or desktop notification; it never appli
 
 **[See a scan, from settings to picks →](docs/DEMO.md)**
 
-**Why it matters:** keyword alerts can't see the facts that decide fit, such as years required versus preferred,
-pay and sponsorship, because they sit in the posting text. Here plain code does the filtering and remembers what it
-has already reported, Claude scores each new posting's fit from 1 to 5 against a
-[written rubric](docs/scoring-rubric.md), and the only thing it sends, one email to the person's own address, is
-checked in code before it goes.
+**Why it matters:** keyword alerts miss the facts that decide fit (years required versus preferred, pay,
+sponsorship) because they sit in the posting text. Here plain code filters and remembers what it has already
+reported, Claude scores each new posting's fit from 1 to 5 against a [written rubric](docs/scoring-rubric.md), and
+the only thing it sends, one email to the person's own address, is checked in code before it goes.
 
 ## What it does
 
@@ -23,18 +22,17 @@ checked in code before it goes.
   into a settings file, then scans the public job boards of the companies the person picks, on Greenhouse, Ashby,
   Lever, Workday and Eightfold (the hiring systems behind many companies' career pages), plus optional listing
   feeds such as a public internship list.
-- Filters postings by job type (internship, new grad, full time), whole-word title match, internship term,
-  degree level and location. Easily misread places such as "Ontario, CA", "Vancouver, WA", "Remote - Canada" and
-  "Paris, France | Grenoble | Remote" are handled.
+- Filters postings by job type (internship, new grad, full time), whole-word title match, internship term, degree
+  level and location, including easily misread places such as "Ontario, CA" and "Remote - Canada".
 - Pulls the deciding lines out of each posting: pay range, years of experience required (not preferred), whether
   an advanced degree is required, travel, graduation window and visa sponsorship.
-- Remembers every posting it has reported (closed ones for 180 days), so each run shows only what is new, what
-  closed and what reopened, and a board that fails to load never makes its jobs look closed.
-- Claude scores each new posting from 1 to 5 against the person's background and deal-breakers, then
-  `alert.py` emails the picks, with one-line reasons, to one address: the person's own. It sends only picks that
-  match a posting in that scan's report.
-- Treats posting text as untrusted: characters that conceal text from a reader are removed before anything is
-  filtered or shown, and a posting that used them is flagged and never sent as a pick.
+- Remembers every posting it has reported, so each run shows only what is new, closed or reopened, and a board that
+  fails to load never makes its jobs look closed.
+- Claude scores each new posting from 1 to 5 against the person's background and deal-breakers, then `alert.py`
+  emails the picks, with one-line reasons, to the person's own address. It sends only picks that match a posting in
+  that scan's report.
+- Treats posting text as untrusted: hidden characters are removed before anything is filtered or shown, and a
+  posting that used them is flagged and never sent as a pick.
 
 | | |
 |---|---|
@@ -73,17 +71,17 @@ By group: local 2, remote 3 | from company boards 5, from lists 0
 `alert.py --dry-run` prints the email it would send, and sends nothing; its full output is
 [examples/alert-email.sample.txt](examples/alert-email.sample.txt).
 
-To use it for real, read [job-scanner/SKILL.md](job-scanner/SKILL.md) first: it is the set of instructions your
-Claude Code will follow, with your permissions. Then install the skill and start a new Claude Code session:
+To use it for real, read [job-scanner/SKILL.md](job-scanner/SKILL.md) first: it is what your Claude Code will
+follow, with your permissions. Then install the skill and start a new Claude Code session:
 
 ```bash
 mkdir -p ~/.claude/skills && cp -R job-scanner ~/.claude/skills/
 ```
 
-Then say "Set up my job scanner." Claude asks what you are looking for, writes `~/job-scanner/settings.json`,
-builds the list of boards, runs the first scan and offers a schedule. The user guide is
-[job-scanner/README.md](job-scanner/README.md). To update an installed copy, read what changed under
-`job-scanner/` (for example `git diff` after pulling) before copying it over the old one.
+Then say "Set up my job scanner." Claude asks what you are looking for, writes `~/job-scanner/settings.json`, builds
+the list of boards, runs the first scan and offers a schedule. The user guide is
+[job-scanner/README.md](job-scanner/README.md). Before updating an installed copy, read what changed under
+`job-scanner/`.
 
 ## How it works
 
@@ -116,10 +114,9 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 - **Only a board that loaded can close its postings.** A timeout or an error leaves that board's postings as they
   were, and settings changes or age limits never produce "closed" news. The trade-off is that a board that is
   gone for good keeps its postings open until it is removed, so failures are listed in every report.
-- **Report before state, and atomic writes.** The report is saved before `state.json`, and both go through a
-  temporary file and a rename, so a crash between the two repeats postings in the next report rather than
-  dropping them. If an email can't be sent, the next scan carries its postings forward into the next alert. The
-  cost is an occasional duplicate.
+- **Report before state, and atomic writes.** The report is saved before `state.json`, both through a temporary file
+  and a rename, so a crash between the two repeats postings rather than dropping them, and an email that can't be
+  sent is carried into the next alert. The cost is an occasional duplicate.
 - **Published endpoints and an honest client name.** Greenhouse, Ashby and Lever are read through their public
   job-board APIs, and every request calls itself `job-scanner/1.0` instead of posing as a browser. Workday and
   Eightfold have no such API, so the scanner reads the JSON their career sites' own pages load, with fixed page
@@ -136,14 +133,13 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 210 tests without internet access (the HTTP getter's own tests
-use a small server on 127.0.0.1). CI runs them on Python 3.10 and 3.13 on Linux, and before publishing they were also run
-locally on 3.9 and 3.13 on macOS. They cover:
+`python3 -m unittest discover -s tests -v` runs 210 tests without internet access (the HTTP getter's own tests use a
+small server on 127.0.0.1). CI runs them on Python 3.10 and 3.13 on Linux; they also pass on 3.9 and 3.13 on macOS.
+They cover:
 
-- the filters: job kind, whole-word titles, internship terms (including one term naming two seasons, checked
-  under several hash seeds), degree level, locations (including foreign-place traps and unknown towns listed
-  beside foreign cities), pay in yearly, hourly and monthly forms, requirement lines, link normalization, job
-  ids and the cap on search phrases;
+- the filters: job kind, whole-word titles, internship terms, degree level, locations (including foreign-place
+  traps), pay in yearly, hourly and monthly forms, requirement lines, link normalization, job ids and the cap on
+  search phrases;
 - each board reader and the feed reader against a small synthetic payload (`tests/fixture_*.json`), with the
   HTTP getter replaced, plus the getter itself over loopback: redirects, the size cap, read timeouts, the
   whole-response deadline and non-JSON replies;
@@ -166,37 +162,30 @@ locally on 3.9 and 3.13 on macOS. They cover:
   instruction-override wording that would trip a prompt-injection scanner, and every web-derived command-line
   value in the instructions in single quotes.
 
-The starter list is a sample chosen by a fixed rule, not a ranking: well-known employers sorted into nine sectors
-(consumer apps, finance, health, developer tools, design and productivity software, security, AI, mobility and
-hardware, retail and education), keeping up to eight per sector with the most open postings. The grouping is
-stored in the file's `_sectors` field. Each board was checked once, in the month in its `last_verified` field,
-against its public listing endpoint: it loaded, it listed jobs, and it matched the company it is listed under (a
-Greenhouse board states its company name, Ashby and Lever postings mention it, a Workday address carries it).
-Candidates that failed were left out, including every Eightfold site tried. `tests/test_find_boards.py` checks
-the list's format, its sector grouping and its per-system counts.
+The starter list is a sample chosen by a fixed rule, not a ranking: well-known employers in nine sectors, up to
+eight per sector with the most open postings. Each board was checked once, in the month in its `last_verified`
+field: it loaded, it listed jobs, and it matched the company it is listed under. Candidates that failed were left
+out, including every Eightfold site tried. `tests/test_find_boards.py` checks the list's format, its sector grouping
+and its per-system counts.
 
 ## Limits
 
-- Workday searches read only the first 20 results for each search phrase, and Eightfold searches at most 50
-  (five pages of 10). Very large employers on those systems are covered partially.
-- The Workday and Eightfold endpoints are the JSON their career sites' own pages load, not published APIs, so
-  they can change without notice; a change shows up as that board failing, not as wrong results. Several large
-  Eightfold career sites answered HTTP 403 when the starter list was checked, so the starter list has no
-  Eightfold board; one can still be added with `find_boards.py --url`.
-- Responsible use: Greenhouse, Ashby and Lever are read through their published job-board APIs. Workday and
-  Eightfold sites are read through the same JSON their public careers pages load in a browser, with no login,
-  under an honest client name, and the scanner stops when a site refuses it. Check a site's terms before adding
-  it, and keep the schedule to once a day or less.
-- Name lookup in `find_boards.py` only finds Greenhouse, Ashby and Lever boards. For Ashby and Lever, which don't
-  state a company name, a guessed board is confirmed by its postings mentioning the company, which a namesake
-  can also pass; the tool prints the evidence so it can be checked.
-- Requirement parsing is pattern matching in English. It misses unusual phrasing, and the location rules are
-  written for people looking for work in the United States: a place abroad can't be a preferred place. A foreign
-  town the patterns don't know, with no known foreign place beside it ("Grenoble | Remote"), still passes as
-  possibly in the US, for Claude's review to catch. The reverse also happens: a smaller US town named without its
-  state, next to only places abroad, is left out.
-- The internship feed in the example settings is a third-party list. Its address loaded when this release was
-  checked; if it moves, the scan lists it as a failed source and carries on.
+- Workday searches read only the first 20 results for each search phrase, and Eightfold at most 50, so very large
+  employers on those systems are covered partially.
+- The Workday and Eightfold endpoints are the JSON their career sites' own pages load, not published APIs, so they
+  can change without notice; a change shows up as that board failing, not as wrong results. The starter list has no
+  Eightfold board because the large sites tried answered HTTP 403; one can still be added with
+  `find_boards.py --url`.
+- Responsible use: those sites are read with no login, under an honest client name, and the scanner stops when a
+  site refuses it. Check a site's terms before adding it, and run it at most once a day.
+- Name lookup in `find_boards.py` only finds Greenhouse, Ashby and Lever boards. Ashby and Lever don't state a
+  company name, so a guessed board is confirmed by its postings mentioning the company, which a namesake can also
+  pass; the tool prints the evidence.
+- Requirement parsing is English pattern matching, and the location rules assume a search in the United States. A
+  foreign town the patterns don't know ("Grenoble | Remote") still passes for Claude's review to catch, and a small
+  US town named without its state, next to only places abroad, is left out.
+- The internship feed in the example settings is a third-party list; if it moves, the scan lists it as a failed
+  source and carries on.
 - Scheduled runs need the computer awake and the Claude app open; the optional cron route sends every filtered
   posting without Claude's judgment. Desktop notifications work on macOS only.
 - The tests cover the scripts, not a live conversation with Claude, a live mail server or live job boards.
