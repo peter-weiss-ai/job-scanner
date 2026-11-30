@@ -16,9 +16,9 @@ file to edit.
 
 ![matches.csv opened as a sheet: one row per new match with company, title, where, pay, flags and link](images/sheet.svg)
 
-`scan.py` reads the companies' public job boards, filters new postings in code (title, place, years asked, degree,
-pay), and adds each match to `matches.csv`, a running log that opens as a spreadsheet. Postings that close or reopen
-are tracked too.
+`scan.py` reads the companies' public job boards, filters new postings in code (job type, title, place), flags the
+lines that decide fit (years asked, pay, sponsorship, travel, an advanced degree), and adds each match to
+`matches.csv`, a running log that opens as a spreadsheet. Postings that close or reopen are tracked too.
 
 ## 3. Let Claude judge the fit
 
