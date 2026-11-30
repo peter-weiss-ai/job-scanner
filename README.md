@@ -7,29 +7,32 @@ judge each one, and alerts them by email or desktop notification; it never appli
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)
 
-![matches.csv opened as a sheet: one row per new match with company, title, where, pay, flags and link](docs/images/sheet.svg)
+![The running log of matches, matches.csv, opened as a spreadsheet: one row per new posting that passed the filters, with company, title, place, pay, flags and link](docs/images/sheet.svg)
 
 **[See a scan, from settings to picks →](docs/DEMO.md)**
 
 **Why it matters:** keyword alerts can't see the facts that decide fit, such as years required versus preferred,
-pay and sponsorship, because they sit in the posting text. Code filters and remembers; Claude judges fit from
-1 to 5 against a [written rubric](docs/scoring-rubric.md); the one outward action, an email, is guarded in code.
+pay and sponsorship, because they sit in the posting text. Here plain code does the filtering and remembers what it
+has already reported, Claude scores each new posting's fit from 1 to 5 against a
+[written rubric](docs/scoring-rubric.md), and the only thing it sends, one email to the person's own address, is
+checked in code before it goes.
 
 ## What it does
 
 - Turns a short conversation ("product analyst roles, Pittsburgh or remote, nothing over six years' experience")
   into a settings file, then scans the public job boards of the companies the person picks, on Greenhouse, Ashby,
-  Lever, Workday and Eightfold, plus optional listing feeds such as a public internship list.
+  Lever, Workday and Eightfold (the hiring systems behind many companies' career pages), plus optional listing
+  feeds such as a public internship list.
 - Filters postings by job type (internship, new grad, full time), whole-word title match, internship term,
-  degree level and location. Location traps such as "Ontario, CA", "Vancouver, WA", "Remote - Canada" and
+  degree level and location. Easily misread places such as "Ontario, CA", "Vancouver, WA", "Remote - Canada" and
   "Paris, France | Grenoble | Remote" are handled.
 - Pulls the deciding lines out of each posting: pay range, years of experience required (not preferred), whether
   an advanced degree is required, travel, graduation window and visa sponsorship.
 - Remembers every posting it has reported (closed ones for 180 days), so each run shows only what is new, what
   closed and what reopened, and a board that fails to load never makes its jobs look closed.
 - Claude scores each new posting from 1 to 5 against the person's background and deal-breakers, then
-  `alert.py` emails the picks, with one-line reasons, to one address: the person's own. Only picks that are
-  postings in that scan's report are sent.
+  `alert.py` emails the picks, with one-line reasons, to one address: the person's own. It sends only picks that
+  match a posting in that scan's report.
 - Treats posting text as untrusted: characters that conceal text from a reader are removed before anything is
   filtered or shown, and a posting that used them is flagged and never sent as a pick.
 
@@ -37,7 +40,7 @@ pay and sponsorship, because they sit in the posting text. Code filters and reme
 |---|---|
 | Starter list of company boards | 62 employers in nine sectors: Greenhouse 40, Ashby 11, Lever 1, Workday 10 |
 | Dependencies | Python standard library only |
-| Tests | 209, no internet access |
+| Tests | 210, no internet access |
 
 ## Quick start
 
