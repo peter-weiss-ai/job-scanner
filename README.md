@@ -188,6 +188,8 @@ and its per-system counts.
   source and carries on.
 - Scheduled runs need the computer awake and the Claude app open; the optional cron route sends every filtered
   posting without Claude's judgment. Desktop notifications work on macOS only.
+- Claude's fit scores are not measured: there is no labeled set of postings to compare them with, so a score is a
+  first read to check, not a ranking to trust.
 - The tests cover the scripts, not a live conversation with Claude, a live mail server or live job boards.
 - If a scheduled run dies after the scan but before `alert.py` runs, nothing marks that scan as unsent, so its
   postings are in `report.md` and `matches.csv` but not in a later email.
