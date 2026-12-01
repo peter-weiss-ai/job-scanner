@@ -1,13 +1,13 @@
 # Demo
 
 One scan on sample data: a request turned into settings, new postings logged to a sheet, and Claude's fit scores for
-them. The person and the seven companies are the made-up ones the tests use.
+them. It uses the same sample person and seven companies as the tests.
 [make_demo_images.py](make_demo_images.py) draws each image from the files in [examples/](../examples/), and a test
 fails if an image no longer matches them.
 
 ## 1. Describe the search
 
-![settings.json: the roles, places, pay floor, background, must-haves and deal-breakers of a fictional product analyst](images/settings.svg)
+![settings.json: the roles, places, pay floor, background, must-haves and deal-breakers of a sample product analyst](images/settings.svg)
 
 The person says what they want in plain language, and Claude Code writes the settings and the schedule. No config
 file to edit.

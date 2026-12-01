@@ -117,8 +117,8 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 - **Report before state, and atomic writes.** The report is saved before `state.json`, both through a temporary file
   and a rename, so a crash between the two repeats postings rather than dropping them, and an email that can't be
   sent is carried into the next alert. The cost is an occasional duplicate.
-- **Published endpoints and an honest client name.** Greenhouse, Ashby and Lever are read through their public
-  job-board APIs, and every request calls itself `job-scanner/1.0` instead of posing as a browser. Workday and
+- **Published endpoints where they exist.** Greenhouse, Ashby and Lever are read through their public job-board
+  APIs. Workday and
   Eightfold have no such API, so the scanner reads the JSON their career sites' own pages load, with fixed page
   limits and a pause between requests, which means partial coverage of very large employers.
 - **Posting text is untrusted input.** It is cleaned of hidden characters, flattened to one line, escaped in
@@ -179,8 +179,6 @@ and its per-system counts.
   can change without notice; a change shows up as that board failing, not as wrong results. The starter list has no
   Eightfold board because the large sites tried answered HTTP 403; one can still be added with
   `find_boards.py --url`, if its careers page is on `eightfold.ai` or on the company domain its link names.
-- Responsible use: those sites are read with no login, under an honest client name, and the scanner stops when a
-  site refuses it. Check a site's terms before adding it, and run it at most once a day.
 - Name lookup in `find_boards.py` only finds Greenhouse, Ashby and Lever boards. Ashby and Lever don't state a
   company name, so a guessed board is confirmed by its postings mentioning the company, which a namesake can also
   pass; the tool prints the evidence.
@@ -211,7 +209,7 @@ and its per-system counts.
 
 ## Credits
 
-Designed by me, built with Claude Code. The repository contains only synthetic example data.
+Designed by me, built with Claude Code.
 
 More projects: [github.com/peter-weiss-ai](https://github.com/peter-weiss-ai).
 

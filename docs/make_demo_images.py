@@ -3,7 +3,7 @@
     python3 docs/make_demo_images.py           # rewrite the images
     python3 docs/make_demo_images.py --check   # exit 1 if any image is out of date
 
-- settings.svg: what the fictional person asked for (examples/profile.sample.json)
+- settings.svg: what the sample person asked for (examples/profile.sample.json)
 - sheet.svg:    matches.csv as a spreadsheet shows it, written by scan.py's own append_matches from the sample
                 report's new postings (examples/report.sample.json)
 - picks.svg:    Claude's fit scores and reasons (examples/picks.sample.json), joined to the postings by link
@@ -82,7 +82,7 @@ def settings_svg():
         for i, line in enumerate(lines):
             body.append(t(190, y + i * 20, line, 13))
         y += 20 * len(lines) + 12
-    return frame(y + 8, body, "The fictional person's search settings")
+    return frame(y + 8, body, "The sample person's search settings")
 
 
 def matches_rows():
