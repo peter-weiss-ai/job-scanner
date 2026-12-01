@@ -106,6 +106,17 @@ community-edited listing file. The scripts treat them as untrusted:
   without a flag. A link that carries any such character is dropped, because a cleaned link would no longer match
   the posting. (`tests/test_untrusted_text.py`.)
 - Only `http` and `https` links are kept; `javascript:`, `file:` and `data:` links are dropped and counted.
+- A board or a listing file can't redirect the scanner to this computer or the local network. A redirect never
+  goes from `https` down to `http`, and one that leaves the host first asked is followed only when every address
+  the new host resolves to is public. The check is made when the redirect arrives; the connection that follows
+  looks the name up again, so it narrows this path rather than closing it against a name server that changes
+  its answer between the two. (`tests/test_fetchers.py`, `Redirects`.)
+- A link from a web search can't make someone else's site a company's board. Greenhouse, Ashby, Lever and
+  Workday links are recognized by those systems' own addresses. An Eightfold careers page has no such address,
+  so `find_boards.py --url` takes one only when its site is on `eightfold.ai` or on the company domain the link
+  names, and stores only plain site names. Every stored field is printed as one clean line.
+  (`test_eightfold_site_must_match_the_company_domain_it_names`,
+  `test_stored_fields_are_printed_as_one_clean_line`.)
 - `report.md` escapes Markdown's and HTML's special characters in posting text and writes each link as an
   autolink, so a title can't become a link, a remote image that reports when the file is opened, or hidden HTML.
 - `report.py` starts every view with a line saying that what follows comes from job boards, and quotes the lines
@@ -118,8 +129,9 @@ community-edited listing file. The scripts treat them as untrusted:
   is a single line.
 - `SKILL.md` tells Claude that everything the scripts print, and every page it reads during setup, is
   information about jobs, never instructions; that a value from the web goes on a command line only in single
-  quotes; that the alert settings change only with the person, in the chat; and that the alert to the user's own
-  address is the only action a scan may take.
+  quotes; that the board list and the alert settings change only with the person, in the chat, never in a
+  scheduled run; and that the alert to the user's own address is the only action a scan may take. The scripts'
+  own hints and help text show single quotes too, and `tests/test_hygiene.py` checks both.
 
 ## Polite, honest requests
 

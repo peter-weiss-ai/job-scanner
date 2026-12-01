@@ -997,7 +997,7 @@ def scan(settings, boards, state, now, baseline=False, fetch=None, unsent=None):
     specs += [("feed", f) for f in settings.feeds]
     if not specs:
         raise UserError("Nothing to scan: boards.json has no boards and no feeds are set. "
-                        "Add companies with find_boards.py --add \"Company\".")
+                        "Add companies with find_boards.py --add 'Company'.")
     roles, ok = [], set()
     with cf.ThreadPoolExecutor(max(1, min(WORKERS, len(specs)))) as ex:
         for src, rs, err in ex.map(scanner.run_source, specs):

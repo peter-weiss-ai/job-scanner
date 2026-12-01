@@ -4,9 +4,11 @@ Nothing here runs at import time. Only the Python standard library is used.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
+import socket
 import tempfile
 import time
 import urllib.error
@@ -187,19 +189,61 @@ def user_agent():
     return f"job-scanner/{VERSION}" + (f" (+{contact})" if contact else "")
 
 
+def internal_address(text):
+    """True when an IP address is not a public one: loopback, private, link-local, reserved, multicast,
+    unspecified or in the range carriers share between customers. Text that isn't an IP address counts as
+    internal too, so it is refused rather than trusted."""
+    try:
+        ip = ipaddress.ip_address(str(text).split("%", 1)[0])  # without an IPv6 zone such as %en0
+    except ValueError:
+        return True
+    ip = getattr(ip, "ipv4_mapped", None) or ip  # ::ffff:127.0.0.1 is 127.0.0.1
+    return (ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved or ip.is_multicast
+            or ip.is_unspecified or not ip.is_global)
+
+
+def redirect_problem(req, newurl):
+    """Why a redirect from the request `req` to `newurl` is refused, or None when it may be followed.
+
+    A redirect must stay on http or https and may not go from https down to http. One that leaves the host the
+    scanner first asked is followed only when every address the new host resolves to is public, so a job board or
+    a listing file can't point the scanner at this computer or at the local network. A redirect on the same host
+    is not looked up. The check is made when the redirect arrives; the connection that follows looks the name up
+    again."""
+    if not web_url(newurl):
+        return "redirect to a non-web address refused"
+    new = urllib.parse.urlsplit(newurl)
+    if urllib.parse.urlsplit(req.full_url).scheme.lower() == "https" and new.scheme.lower() != "https":
+        return "redirect from https to http refused"
+    host = (new.hostname or "").lower()
+    # origin_req_host is the host of the first request, which urllib carries along a chain of redirects
+    first = (req.origin_req_host or "").rsplit("@", 1)[-1].strip("[]").lower()
+    if host == first:
+        return None
+    try:
+        found = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        return "redirect to a host that could not be looked up refused"
+    if not found or any(internal_address(info[4][0]) for info in found):
+        return "redirect to a private or local address refused"
+    return None
+
+
 class _WebRedirectsOnly(urllib.request.HTTPRedirectHandler):
-    """Follows a redirect only to another http or https address."""
+    """Follows only the redirects that redirect_problem() allows."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not web_url(newurl):
-            raise urllib.error.HTTPError(req.full_url, code, "redirect to a non-web address refused", headers, fp)
+        problem = redirect_problem(req, newurl)
+        if problem:
+            raise urllib.error.HTTPError(req.full_url, code, problem, headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def get(url, data=None, headers=None, timeout=HTTP_TIMEOUT):
     """Fetch a JSON document over http or https and return it parsed. `data` makes it a POST.
 
-    `timeout` bounds each network read; REQUEST_DEADLINE bounds the whole response, and MAX_RESPONSE_BYTES its size."""
+    `timeout` bounds each network read; REQUEST_DEADLINE bounds the whole response, and MAX_RESPONSE_BYTES its size.
+    Redirects are followed only as redirect_problem() allows."""
     if not web_url(url):
         raise ValueError("only http and https addresses are read")
     sent = dict(HEADERS)

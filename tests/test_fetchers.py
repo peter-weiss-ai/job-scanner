@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.server
 import json
 import os
+import socket
 import threading
 import time
 import unittest
@@ -279,6 +280,98 @@ class Getter(unittest.TestCase):
         self.assertTrue(shared.why_failed(ValueError("bad\njson")).startswith("unreadable response (bad json"))
 
 
+def lookup(table):
+    """A stand-in for socket.getaddrinfo that answers from a table of made-up names, so no test asks a real
+    name server. A name that isn't in the table can't be found."""
+    def getaddrinfo(host, port, *args, **kwargs):
+        if host not in table:
+            raise socket.gaierror(socket.EAI_NONAME, "no such name in this test")
+        return [(socket.AF_INET6 if ":" in a else socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, 0))
+                for a in table[host]]
+    return getaddrinfo
+
+
+PUBLIC = "192.88.99.1"  # a public address by the rules, in a block that is no longer handed out
+INTERNAL = ("127.0.0.1", "127.8.9.10", "10.0.0.5", "172.16.0.1", "192.168.1.10", "169.254.169.254", "100.64.0.1",
+            "0.0.0.0", "224.0.0.1", "240.0.0.1", "::1", "fe80::1", "fe80::1%en0", "fc00::1", "ff02::1",
+            "::ffff:127.0.0.1", "::ffff:10.0.0.5")
+
+
+class Redirects(unittest.TestCase):
+    """Which redirects the getter follows. Names are looked up in a table, never on the network."""
+
+    def problem(self, start, target, table=None, origin=None):
+        import urllib.request
+        req = urllib.request.Request(start, origin_req_host=origin)
+        with mock.patch.object(shared.socket, "getaddrinfo", side_effect=lookup(table or {})) as asked:
+            return shared.redirect_problem(req, target), asked
+
+    def test_addresses_that_are_not_public(self):
+        for address in INTERNAL:
+            self.assertTrue(shared.internal_address(address), address)
+        for address in (PUBLIC, "::ffff:" + PUBLIC):
+            self.assertFalse(shared.internal_address(address), address)
+        self.assertTrue(shared.internal_address("not an address"))
+
+    def test_https_never_drops_to_http(self):
+        problem, asked = self.problem("https://jobs.example.com/a", "http://jobs.example.com/b")
+        self.assertEqual(problem, "redirect from https to http refused")
+        asked.assert_not_called()
+        problem, _ = self.problem("https://jobs.example.com/a", "http://other.example.org/b", {"other.example.org": [PUBLIC]})
+        self.assertEqual(problem, "redirect from https to http refused")
+        self.assertIsNone(self.problem("http://jobs.example.com/a", "https://jobs.example.com/b")[0], "up to https is fine")
+
+    def test_the_same_host_is_followed_without_a_lookup(self):
+        for start, target in (("https://jobs.example.com/a", "https://jobs.example.com/b?page=2"),
+                              ("https://jobs.example.com/a", "https://JOBS.example.com:8443/b"),
+                              ("http://127.0.0.1:8001/a", "http://127.0.0.1:8002/b"),
+                              ("http://[::1]:8001/a", "http://[::1]:8002/b")):
+            problem, asked = self.problem(start, target)
+            self.assertIsNone(problem, target)
+            asked.assert_not_called()
+
+    def test_another_host_must_resolve_to_public_addresses_only(self):
+        start = "https://jobs.example.com/a"
+        problem, asked = self.problem(start, "https://cdn.example.org/b", {"cdn.example.org": [PUBLIC]})
+        self.assertIsNone(problem)
+        self.assertEqual(asked.call_args[0][0], "cdn.example.org")
+        for address in INTERNAL:
+            problem, _ = self.problem(start, "https://inside.example.org/b", {"inside.example.org": [address]})
+            self.assertEqual(problem, "redirect to a private or local address refused", address)
+        problem, _ = self.problem(start, "https://mixed.example.org/b", {"mixed.example.org": [PUBLIC, "10.0.0.5"]})
+        self.assertEqual(problem, "redirect to a private or local address refused", "one internal address is enough")
+
+    def test_an_address_written_in_the_link_is_checked_too(self):
+        start = "http://jobs.example.com/a"
+        for target in ("http://127.0.0.1:8770/api/run", "http://10.0.0.5/admin", "http://169.254.169.254/latest/",
+                       "http://[::1]:8770/x", "http://[fc00::1]/x"):
+            import urllib.request
+            req = urllib.request.Request(start)
+            self.assertEqual(shared.redirect_problem(req, target), "redirect to a private or local address refused",
+                             target)  # a written address needs no name server, so the real lookup is used
+
+    def test_a_host_that_cannot_be_looked_up_is_refused(self):
+        problem, _ = self.problem("https://jobs.example.com/a", "https://nowhere.example.org/b")
+        self.assertEqual(problem, "redirect to a host that could not be looked up refused")
+
+    def test_a_chain_is_measured_against_the_first_host(self):
+        # urllib builds the request for each further hop with the first request's host as origin_req_host
+        hop = "https://cdn.example.org/b"
+        self.assertIsNone(self.problem(hop, "https://jobs.example.com/c", origin="jobs.example.com")[0], "back home")
+        problem, _ = self.problem(hop, "https://inside.example.org/c", {"inside.example.org": ["192.168.1.10"]},
+                                  origin="jobs.example.com")
+        self.assertEqual(problem, "redirect to a private or local address refused")
+
+    def test_the_handler_refuses_what_the_rules_refuse(self):
+        import urllib.request
+        handler = shared._WebRedirectsOnly()
+        req = urllib.request.Request("https://jobs.example.com/a")
+        for target in ("http://jobs.example.com/b", "https://10.0.0.5/b"):
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                handler.redirect_request(req, None, 302, "Found", {}, target)
+            self.assertEqual(shared.why_failed(cm.exception), "HTTP 302")
+
+
 class _Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -299,6 +392,14 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         elif self.path == "/to-file":
             self.send_response(302)
             self.send_header("Location", "file:///etc/hosts")
+            self.end_headers()
+        elif self.path == "/to-other-port":  # the same host on another port: still the host that was asked
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{self.server.server_address[1]}/ok")
+            self.end_headers()
+        elif self.path == "/to-other-name":  # this server again, but reached under another host name
+            self.send_response(302)
+            self.send_header("Location", f"http://inside.example.org:{self.server.server_address[1]}/ok")
             self.end_headers()
         elif self.path == "/html":
             self.reply(b"<html>Please enable JavaScript</html>")
@@ -364,6 +465,23 @@ class GetterOverLoopback(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as cm:
             shared.get(self.base + "/to-file")
         self.assertEqual(shared.why_failed(cm.exception), "HTTP 302")
+        self.assertEqual(shared.get(self.base + "/to-other-port")["jobs"], [])
+
+    def test_a_redirect_to_another_host_on_this_computer_is_not_followed(self):
+        # inside.example.org "resolves" to this computer; the getter must refuse before it connects there
+        real = socket.getaddrinfo
+        asked = []
+
+        def getaddrinfo(host, *args, **kwargs):
+            if host == "inside.example.org":
+                asked.append(host)
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 0))]
+            return real(host, *args, **kwargs)
+        with mock.patch.object(socket, "getaddrinfo", side_effect=getaddrinfo):
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                shared.get(self.base + "/to-other-name")
+        self.assertEqual(shared.why_failed(cm.exception), "HTTP 302")
+        self.assertEqual(asked, ["inside.example.org"], "looked up once for the check, never connected to")
 
     def test_errors_are_one_line_reasons(self):
         with self.assertRaises(urllib.error.HTTPError) as cm:

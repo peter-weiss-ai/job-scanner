@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Manage boards.json, the list of company job boards the scanner checks.
 
-  find_boards.py "Company One" "Company Two"          look up each company's public board and print what it finds
-  find_boards.py --add "Company One" "Company Two"    look them up and save the ones that are confirmed
-  find_boards.py --url "Company=https://..."          add a board from a link to the company's jobs page
+  find_boards.py 'Company One' 'Company Two'          look up each company's public board and print what it finds
+  find_boards.py --add 'Company One' 'Company Two'    look them up and save the ones that are confirmed
+  find_boards.py --url 'Company=https://...'          add a board from a link to the company's jobs page
   find_boards.py --add-file PATH                      merge another boards file (for example the starter list)
-  find_boards.py --remove "Company One"               stop scanning a company
+  find_boards.py --remove 'Company One'               stop scanning a company
   find_boards.py --list                               show what is being scanned
 
 The exit status is 1 when none of the companies or links asked for could be found or added.
@@ -14,6 +14,10 @@ Lookups by name try likely board names on Greenhouse, Ashby and Lever. A guessed
 confirmed to be that company: Greenhouse boards state their company name, and for Ashby and Lever at least one
 posting has to mention the company. The board's own name is printed so it can be checked. For a company on Workday
 (jobs at company.wd5.myworkdayjobs.com/Site) or Eightfold (a careers page whose address has ?domain=...), use --url.
+An Eightfold link is accepted only when its site is on eightfold.ai or on the company domain it names.
+
+Names and links on a command line go in single quotes, never double quotes: a shell runs $(...) and backticks
+inside double quotes before this script sees them.
 """
 from __future__ import annotations
 
@@ -34,6 +38,13 @@ LOOKUP_TIMEOUT = 20  # seconds for each lookup request
 PAUSE = 0.2  # seconds between lookup requests, to go easy on the boards
 SUFFIX_RE = re.compile(r"\b(inc|llc|ltd|corp|corporation|company|co|technologies|technology|labs|hq|group|ai|usa)\b")
 LOCALE_RE = re.compile(r"[a-z]{2}(-[a-z]{2})?", re.I)  # "en-US", "fr-CA", "es" in a Workday careers link
+# A plain DNS name: labels of letters, digits and hyphens, joined by dots. Nothing else is stored as a board's site.
+HOST_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+", re.I)
+EIGHTFOLD_SITE = ".eightfold.ai"
+
+
+class Refused(ValueError):
+    """A link that looks like a jobs page but is not added. The message says why, in one line."""
 
 
 def ascii_lower(s):
@@ -80,7 +91,8 @@ def slugs(name):
 
 
 def from_url(name, url):
-    """A boards.json entry (kind, [fields]) for a link to a company's jobs page, or None if it isn't one we read."""
+    """A boards.json entry (kind, [fields]) for a link to a company's jobs page, or None if it isn't one we read.
+    An Eightfold-style link on a site that doesn't match the company domain it names raises Refused."""
     url = (url or "").strip()
     p = urllib.parse.urlsplit(url if "//" in url else "https://" + url)
     if p.scheme not in ("http", "https"):
@@ -99,13 +111,25 @@ def from_url(name, url):
     if host == "jobs.lever.co" and parts:
         return "lever", [name, parts[0]]
     if host.endswith(".myworkdayjobs.com"):
+        if not HOST_RE.fullmatch(host):
+            return None
         if len(parts) >= 4 and parts[:2] == ["wday", "cxs"]:  # the site's own API address: /wday/cxs/tenant/site/...
             return "workday", [name, host, parts[2], parts[3]]
         # a careers page: /Site, /en-US/Site or /es/Site, then /job/... for one posting
         site = next((x for x in parts if not LOCALE_RE.fullmatch(x) and x not in ("job", "jobs", "details")), None)
         return ("workday", [name, host, host.split(".")[0], site]) if site else None
-    if parts and parts[0] == "careers" and query.get("domain") and re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", host):
-        return "eightfold", [name, host, query["domain"][0]]
+    if parts and parts[0] == "careers" and query.get("domain"):
+        # Eightfold sites have no address of their own to check against, and the link usually comes from a web
+        # search. So the site must be on eightfold.ai, or be the company domain the link names (or a part of it):
+        # a look-alike page on someone else's site can't be saved as a company's board.
+        domain = query["domain"][0].strip()
+        if not (HOST_RE.fullmatch(host) and HOST_RE.fullmatch(domain)):
+            raise Refused("the Eightfold link's site or its domain= value isn't a plain site name, so it was NOT added.")
+        company = domain.lower()
+        if not (host.endswith(EIGHTFOLD_SITE) or host == company or host.endswith("." + company)):
+            raise Refused(f"the Eightfold link is on {host}, which is neither on eightfold.ai nor part of {company}, "
+                          "the company domain it names, so it was NOT added. Check the link in a browser.")
+        return "eightfold", [name, host, domain]
     return None
 
 
@@ -218,7 +242,7 @@ class Finder:
         else:
             why = f"none of its {pr.count} postings mention \"{name}\""
         return None, (f"{name}: found {kind} '{slug}', but {why}. It was NOT added. If it is theirs, add it with "
-                      f"--url \"{name}=<link to their jobs page>\".")
+                      "--url 'NAME=<link to their jobs page>'.")
 
 
 # ---------- boards.json ----------
@@ -256,23 +280,28 @@ def listed(boards, name):
     for kind in KINDS:
         for e in boards.get(kind) or []:
             if valid_entry(kind, e) and norm(e[0]) == key:
-                return f"{kind}: {'/'.join(e[1:])}"
+                return f"{kind}: {one_line('/'.join(e[1:]), 200)}"
     return None
 
 
+def board_text(kind, e):
+    """A board's own fields as they are printed: one clean line, whatever a link or a hand-edited file held."""
+    return one_line(e[1] if kind in LOOKUP_KINDS else "/".join(e[1:]), 200)
+
+
 def describe(kind, e):
-    return f"{e[0]}  ({kind}: {e[1] if kind in LOOKUP_KINDS else '/'.join(e[1:])})"
+    return f"{one_line(e[0], 120)}  ({kind}: {board_text(kind, e)})"
 
 
 def build_parser():
     p = argparse.ArgumentParser(
         prog="find_boards.py", description="Manage boards.json, the list of company job boards scan.py checks.",
         epilog="Name lookups find Greenhouse, Ashby and Lever boards. Use --url for Workday and Eightfold sites.")
-    p.add_argument("names", nargs="*", help="company names to look up, or with --url, items like \"Company=https://...\"")
+    p.add_argument("names", nargs="*", help="company names to look up, or with --url, items like 'Company=https://...'")
     p.add_argument("--data-dir", metavar="PATH", help="data folder (default: $JOB_SCANNER_DIR, else ~/job-scanner)")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--add", action="store_true", help="save the boards that a name lookup confirms")
-    mode.add_argument("--url", action="store_true", help="add boards from links: \"Company=https://...\"")
+    mode.add_argument("--url", action="store_true", help="add boards from links: 'Company=https://...'")
     mode.add_argument("--remove", action="store_true", help="stop scanning the named companies")
     mode.add_argument("--list", action="store_true", help="show the boards being scanned")
     p.add_argument("--add-file", metavar="PATH", help="merge another boards file, such as assets/starter_boards_tech.json")
@@ -349,10 +378,16 @@ def run(args, finder, out):
             asked += 1
             name, _, url = item.partition("=")
             name, url = one_line(name, 120), url.strip()
-            hit = from_url(name, url) if name and url else None
+            try:
+                hit = from_url(name, url) if name and url else None
+            except Refused as e:
+                out(f"{name}: {e}")
+                continue
+            except ValueError:  # a link urllib can't take apart
+                hit = None
             if not hit:
                 out(f"{one_line(item, 200)}: not a Greenhouse, Ashby, Lever, Workday or Eightfold jobs link "
-                    "(write it as \"Company=https://...\")")
+                    "(write it as 'Company=https://...')")
                 continue
             kind, entry = hit
             pr = finder.probe(kind, entry, asked=name)
@@ -365,7 +400,8 @@ def run(args, finder, out):
             fresh = add(boards, kind, entry)
             usable += 1
             named = f"; the board calls itself \"{pr.board_name}\"" if pr.board_name else ""
-            out(f"{name}: {kind} {'/'.join(entry[1:])} ({pr.count} open jobs{named})" + ("" if fresh else " (already listed)"))
+            out(f"{name}: {kind} {one_line('/'.join(entry[1:]), 200)} ({pr.count} open jobs{named})"
+                + ("" if fresh else " (already listed)"))
             changed = changed or fresh
     elif args.names:
         found = []

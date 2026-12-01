@@ -6,6 +6,7 @@ folders, a Finder .DS_Store, scanner data made while trying the examples) is ski
 UTF-8 text is treated as binary rather than crashing the run."""
 from __future__ import annotations
 
+import ast
 import fnmatch
 import os
 import re
@@ -13,7 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import ROOT
+from helpers import ROOT, SCRIPTS
 
 ALWAYS_SKIPPED_DIRS = {".git"}
 TEXT_SUFFIXES = {".py", ".md", ".json", ".txt", ".yml", ".yaml", ".csv"}  # these must be UTF-8 text
@@ -35,6 +36,16 @@ CHECKS = {
 }
 DOCS = ("README.md", "job-scanner/SKILL.md", "job-scanner/README.md", "job-scanner/references/settings.md",
         "job-scanner/references/email-alerts.md", "docs/scheduled-run-prompt.example.md")
+# an option or a script name followed by a value in double quotes, as it would be typed in a shell
+QUOTED_ARGUMENT = re.compile(r"(?:--[a-z][a-z-]*|\.py)\s+\"")
+
+
+def script_strings(path):
+    """Every string a script holds: docstrings, help text and the pieces of each message it can print."""
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+    return [node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)]
+
+
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
 ALLOWED_EMAIL_DOMAINS = re.compile(r"(?:.*\.)?example(?:\.com|\.org|\.net)?$", re.I)
 
@@ -133,7 +144,19 @@ class Hygiene(unittest.TestCase):
         for name in DOCS:
             text = (ROOT / name).read_text(encoding="utf-8")
             with self.subTest(name):
-                self.assertIsNone(re.search(r"--(?:url|note)\s+\"", text))
+                self.assertIsNone(QUOTED_ARGUMENT.search(text))
+
+    def test_the_scripts_own_hints_and_help_never_show_a_double_quoted_argument(self):
+        # Claude reads what the scripts print, so a hint such as: --url "Company=..." would teach the wrong quoting
+        self.assertTrue(QUOTED_ARGUMENT.search('add it with --url "Company=https://..."'))
+        self.assertTrue(QUOTED_ARGUMENT.search('find_boards.py "Company One"'))
+        self.assertFalse(QUOTED_ARGUMENT.search("add it with --url 'Company=https://...'"))
+        scripts = sorted(SCRIPTS.glob("*.py"))
+        self.assertGreaterEqual(len(scripts), 5)
+        for path in scripts:
+            for text in script_strings(path):
+                with self.subTest(path.name):
+                    self.assertIsNone(QUOTED_ARGUMENT.search(text), text[:120])
 
     def test_skill_names_the_flags_and_rules_a_scan_depends_on(self):
         import shared
@@ -141,6 +164,7 @@ class Hygiene(unittest.TestCase):
         self.assertTrue(shared.HIDDEN_FLAG in skill, "Claude has to recognize the hidden-characters flag")
         self.assertTrue("Never change the `alerts` settings during a scan" in skill, "the alerts rule is missing")
         self.assertTrue("single quotes" in skill, "the quoting rule is missing")
+        self.assertTrue("A scheduled run never adds, replaces or removes" in skill, "the board-list rule is missing")
 
     def test_ignored_and_binary_files_in_a_clone_do_not_fail_the_checks(self):
         with tempfile.TemporaryDirectory(prefix="job-scanner-hygiene-") as tmp:

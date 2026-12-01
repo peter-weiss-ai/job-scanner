@@ -87,7 +87,10 @@ suffix removed, so the same job linked two ways is one posting.
 Every request carries the client name `job-scanner/1.0` (the `JOB_SCANNER_CONTACT` environment variable adds the
 person's own contact; nothing else is sent), has a timeout for each network read (60 seconds for a board, 120 for
 a listing feed, 20 for a `find_boards.py` lookup) and a 300-second limit on a whole response, checked between
-reads, accepts only `http` and `https` (redirects included), and refuses responses over 100 MB.
+reads, accepts only `http` and `https`, and refuses responses over 100 MB. A redirect is followed only to `http`
+or `https`, never from `https` down to `http`, and to a host other than the one first asked only when every
+address that host resolves to is public (not loopback, private, link-local, reserved or multicast), so a board
+can't send the scanner to this computer or the local network.
 
 A Workday or Eightfold board takes many requests, so they are spaced half a second apart, and the search phrases
 are capped at six. The board counts as failed for that run if it answers any request with HTTP 403 or 429 (the

@@ -38,7 +38,7 @@ the only thing it sends, one email to the person's own address, is checked in co
 |---|---|
 | Starter list of company boards | 62 employers in nine sectors: Greenhouse 40, Ashby 11, Lever 1, Workday 10 |
 | Dependencies | Python standard library only |
-| Tests | 210, no internet access |
+| Tests | 226, no internet access |
 
 ## Quick start
 
@@ -133,7 +133,7 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 210 tests without internet access (the HTTP getter's own tests use a
+`python3 -m unittest discover -s tests -v` runs 226 tests without internet access (the HTTP getter's own tests use a
 small server on 127.0.0.1). CI runs them on Python 3.10 and 3.13 on Linux; they also pass on 3.9 and 3.13 on macOS.
 They cover:
 
@@ -142,7 +142,9 @@ They cover:
   search phrases;
 - each board reader and the feed reader against a small synthetic payload (`tests/fixture_*.json`), with the
   HTTP getter replaced, plus the getter itself over loopback: redirects, the size cap, read timeouts, the
-  whole-response deadline and non-JSON replies;
+  whole-response deadline and non-JSON replies. Redirects are refused from `https` down to `http`, and to another
+  host that resolves to a loopback, private, link-local, reserved or multicast address (names are looked up in a
+  table, not on the network);
 - the state diff end to end in a temporary data folder: first run, still open, closed, reopened, a failing board,
   a board that refuses with HTTP 429 or loads only in part, a settings change, the age limit, `--baseline`,
   `--dry-run`, removed and renamed boards, board-versus-feed duplicates, atomic writes, and hostile text (formula
@@ -154,13 +156,14 @@ They cover:
   `report.md` is checked for Markdown and HTML that posting text could inject;
 - `report.py` views, `alert.py` composition and delivery rules with SMTP replaced (stale, invented or flagged
   picks, a failed send carried into the next scan, a mail server outside the known providers, settings of the
-  wrong type), and `find_boards.py` link parsing, look-alike boards and empty boards;
+  wrong type), and `find_boards.py` link parsing, look-alike boards, empty boards and Eightfold links on a site
+  that doesn't match the company domain they name;
 - that the files in `examples/` are real output: `tests/test_examples.py` rebuilds the sample report and the
   dry-run email from the fixtures and compares them byte for byte, and checks that the images in `docs/images/` are
   redrawn from those same files;
 - repository hygiene: no personal paths or ids, only example email addresses, no invisible characters, no
   instruction-override wording that would trip a prompt-injection scanner, and every web-derived command-line
-  value in the instructions in single quotes.
+  value in single quotes, in the instructions and in the scripts' own hints and help text.
 
 The starter list is a sample chosen by a fixed rule, not a ranking: well-known employers in nine sectors, up to
 eight per sector with the most open postings. Each board was checked once, in the month in its `last_verified`
@@ -175,7 +178,7 @@ and its per-system counts.
 - The Workday and Eightfold endpoints are the JSON their career sites' own pages load, not published APIs, so they
   can change without notice; a change shows up as that board failing, not as wrong results. The starter list has no
   Eightfold board because the large sites tried answered HTTP 403; one can still be added with
-  `find_boards.py --url`.
+  `find_boards.py --url`, if its careers page is on `eightfold.ai` or on the company domain its link names.
 - Responsible use: those sites are read with no login, under an honest client name, and the scanner stops when a
   site refuses it. Check a site's terms before adding it, and run it at most once a day.
 - Name lookup in `find_boards.py` only finds Greenhouse, Ashby and Lever boards. Ashby and Lever don't state a
