@@ -20,8 +20,8 @@ the only thing it sends, one email to the person's own address, is checked in co
 
 - Turns a short conversation ("product analyst roles, Pittsburgh or remote, nothing over six years' experience")
   into a settings file, then scans the public job boards of the companies the person picks, on Greenhouse, Ashby,
-  Lever, Workday and Eightfold (the hiring systems behind many companies' career pages), plus optional listing
-  feeds such as a public internship list.
+  Lever, Workable, Workday and Eightfold (the hiring systems behind many companies' career pages), plus optional
+  listing feeds such as a public internship list.
 - Filters postings by job type (internship, new grad, full time), whole-word title match, internship term, degree
   level and location, including easily misread places such as "Ontario, CA" and "Remote - Canada".
 - Pulls the deciding lines out of each posting: pay range, years of experience required (not preferred), whether
@@ -118,9 +118,9 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
   and a rename, so a crash between the two repeats postings rather than dropping them, and an email that can't be
   sent is carried into the next alert. The cost is an occasional duplicate.
 - **Published endpoints where they exist.** Greenhouse, Ashby and Lever are read through their public job-board
-  APIs. Workday and
-  Eightfold have no such API, so the scanner reads the JSON their career sites' own pages load, with fixed page
-  limits and a pause between requests, which means partial coverage of very large employers.
+  APIs, and Workable through the public listing behind its embeddable jobs widget. Workday and Eightfold have no
+  such API, so the scanner reads the JSON their career sites' own pages load, with fixed page limits and a pause
+  between requests, which means partial coverage of very large employers.
 - **Posting text is untrusted input.** It is cleaned of hidden characters, flattened to one line, escaped in
   `report.md` and the email, and read by patterns that run in linear time. The model is told it is data, and the
   code backs that up: a flagged posting can't be sent as a pick, and the mail password goes only to a known mail
@@ -133,7 +133,7 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 226 tests without internet access (the HTTP getter's own tests use a
+`python3 -m unittest discover -s tests -v` runs 231 tests without internet access (the HTTP getter's own tests use a
 small server on 127.0.0.1). CI runs them on Python 3.10 and 3.13 on Linux; they also pass on 3.9 and 3.13 on macOS.
 They cover:
 

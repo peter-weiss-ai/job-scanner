@@ -103,12 +103,12 @@ Do these in order; each is one command.
    when it is confirmed to be that company. Read the board name it prints; if it looks like a different company,
    remove it with `--remove`.
 3. **Companies it couldn't find:** search the web for the company's careers page. If the job links go to
-   `boards.greenhouse.io`, `jobs.ashbyhq.com`, `jobs.lever.co` or `something.myworkdayjobs.com`, or to an
-   Eightfold careers page whose address has `?domain=`, first show the user the link and the site it is on, and
-   wait for their yes in the chat. Then add that link in single quotes with `--url 'Company=https://...'` (see
-   the quoting rule at the top); it checks that the board loads before saving. An Eightfold link is accepted
-   only when its site is on `eightfold.ai` or on the company domain it names; the script refuses any other and
-   says so.
+   `boards.greenhouse.io`, `jobs.ashbyhq.com`, `jobs.lever.co`, `apply.workable.com/<company>` or
+   `something.myworkdayjobs.com`, or to an Eightfold careers page whose address has `?domain=`, first show the user
+   the link and the site it is on, and wait for their yes in the chat. Then add that link in single quotes with
+   `--url 'Company=https://...'` (see the quoting rule at the top); it checks that the board loads before saving.
+   An Eightfold link is accepted only when its site is on `eightfold.ai` or on the company domain it names; the
+   script refuses any other and says so.
    If two tries don't turn up such a link, the company runs its own careers site and can't be scanned. Tell them
    which companies those are so they can check them by hand; don't spend long on this.
 4. **Internship list:** the internship example settings include one feed, the SimplifyJobs internship list. It

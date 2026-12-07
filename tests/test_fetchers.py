@@ -92,6 +92,38 @@ class Lever(unittest.TestCase):
         self.assertIn("expected a list", err)
 
 
+WORKABLE = "https://apply.workable.com/api/v1/widget/accounts/"
+
+
+class Workable(unittest.TestCase):
+    def test_reads_matching_postings_in_one_request(self):
+        web = FakeWeb({WORKABLE + "kestrelmaps": fixture("workable.json")})
+        roles = by_title(scan.Scanner(full_time().s, fetch=web).workable("Kestrel Maps", "kestrelmaps"))
+        self.assertEqual(set(roles), {"Product Analyst", "Data Analyst"}, "the contract role and London are left out")
+        pa = roles["Product Analyst"]
+        self.assertEqual((pa["where"], pa["place"], pa["kind"]), ("local", "Pittsburgh", "full_time"))
+        self.assertEqual((pa["pay"], pa["posted"]), ("$110–130k", "2027-01-25"))
+        self.assertEqual(pa["url"], "https://apply.workable.com/kestrelmaps/j/A1B2C3D4E5/")
+        self.assertIn("3+ years of experience in product analytics", pa["text"])
+        da = roles["Data Analyst"]
+        self.assertEqual(da["where"], "remote", "telecommuting given as the text \"True\" still counts")
+        self.assertEqual(da["location"], "United States [Remote]")
+        self.assertEqual(web.calls, [(WORKABLE + "kestrelmaps?details=true", None, {})])
+
+    def test_a_listing_without_jobs_is_an_error(self):
+        s = scan.Scanner(full_time().s, fetch=FakeWeb({WORKABLE: {"error": "Not found"}}))
+        src, roles, err = s.run_source(("workable", ["Kestrel Maps", "kestrelmaps"]))
+        self.assertEqual((src, roles), ("workable:kestrelmaps", []))
+        self.assertIn("expected a list of jobs", err)
+
+    def test_board_name_is_encoded_and_an_odd_shortcode_keeps_the_given_link(self):
+        job = dict(fixture("workable.json")["jobs"][0], shortcode="../x")
+        web = FakeWeb({WORKABLE: {"jobs": [job]}})
+        (r,) = scan.Scanner(full_time().s, fetch=web).workable("Kestrel Maps", "kestrel maps/..")
+        self.assertEqual(web.calls[0][0], WORKABLE + "kestrel%20maps%2F..?details=true")
+        self.assertEqual(r["url"], "https://apply.workable.com/j/A1B2C3D4E5")
+
+
 class Workday(unittest.TestCase):
     def test_searches_then_opens_matching_postings(self):
         s = full_time()

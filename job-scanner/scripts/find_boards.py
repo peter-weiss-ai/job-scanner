@@ -12,8 +12,9 @@ The exit status is 1 when none of the companies or links asked for could be foun
 
 Lookups by name try likely board names on Greenhouse, Ashby and Lever. A guessed board is only saved when it is
 confirmed to be that company: Greenhouse boards state their company name, and for Ashby and Lever at least one
-posting has to mention the company. The board's own name is printed so it can be checked. For a company on Workday
-(jobs at company.wd5.myworkdayjobs.com/Site) or Eightfold (a careers page whose address has ?domain=...), use --url.
+posting has to mention the company. The board's own name is printed so it can be checked. For a company on
+Workable (jobs at apply.workable.com/company), Workday (jobs at company.wd5.myworkdayjobs.com/Site) or Eightfold (a
+careers page whose address has ?domain=...), use --url.
 An Eightfold link is accepted only when its site is on eightfold.ai or on the company domain it names.
 
 Names and links on a command line go in single quotes, never double quotes: a shell runs $(...) and backticks
@@ -31,8 +32,8 @@ import urllib.parse
 
 from shared import UserError, data_dir, get, load_json, one_line, user_agent, why_failed, write_json
 
-KINDS = ("greenhouse", "ashby", "lever", "workday", "eightfold")
-FIELDS = {"greenhouse": 2, "ashby": 2, "lever": 2, "workday": 4, "eightfold": 3}
+KINDS = ("greenhouse", "ashby", "lever", "workable", "workday", "eightfold")
+FIELDS = {"greenhouse": 2, "ashby": 2, "lever": 2, "workable": 2, "workday": 4, "eightfold": 3}
 LOOKUP_KINDS = ("greenhouse", "ashby", "lever")
 LOOKUP_TIMEOUT = 20  # seconds for each lookup request
 PAUSE = 0.2  # seconds between lookup requests, to go easy on the boards
@@ -110,6 +111,11 @@ def from_url(name, url):
         return ("greenhouse", [name, slug]) if slug else None
     if host == "jobs.lever.co" and parts:
         return "lever", [name, parts[0]]
+    if host == "apply.workable.com":
+        # /<account>/ or /<account>/j/<code>/; a bare /j/<code> link names no account, so it can't be used
+        if len(parts) >= 5 and parts[:4] == ["api", "v1", "widget", "accounts"]:  # the listing's own address
+            return "workable", [name, parts[4]]
+        return ("workable", [name, parts[0]]) if parts and parts[0].lower() not in ("j", "api") else None
     if host.endswith(".myworkdayjobs.com"):
         if not HOST_RE.fullmatch(host):
             return None
@@ -178,6 +184,11 @@ class Finder:
                 if not isinstance(jobs, list):
                     raise ValueError("expected a list of postings")
                 return Probe("ok", jobs, mentions=self.mentions(jobs, asked) if asked else None)
+            if kind == "workable":
+                d = self._get(f"https://apply.workable.com/api/v1/widget/accounts/{q}")
+                if not isinstance(d, dict) or not isinstance(d.get("jobs"), list):
+                    raise ValueError("not a Workable jobs listing")
+                return Probe("ok", d["jobs"], board_name=one_line(d.get("name"), 120) or None)
             if kind == "workday":
                 _, host, tenant, site = entry
                 body = b'{"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}'
@@ -296,7 +307,7 @@ def describe(kind, e):
 def build_parser():
     p = argparse.ArgumentParser(
         prog="find_boards.py", description="Manage boards.json, the list of company job boards scan.py checks.",
-        epilog="Name lookups find Greenhouse, Ashby and Lever boards. Use --url for Workday and Eightfold sites.")
+        epilog="Name lookups find Greenhouse, Ashby and Lever boards. Use --url for Workable, Workday and Eightfold sites.")
     p.add_argument("names", nargs="*", help="company names to look up, or with --url, items like 'Company=https://...'")
     p.add_argument("--data-dir", metavar="PATH", help="data folder (default: $JOB_SCANNER_DIR, else ~/job-scanner)")
     mode = p.add_mutually_exclusive_group()
@@ -386,7 +397,7 @@ def run(args, finder, out):
             except ValueError:  # a link urllib can't take apart
                 hit = None
             if not hit:
-                out(f"{one_line(item, 200)}: not a Greenhouse, Ashby, Lever, Workday or Eightfold jobs link "
+                out(f"{one_line(item, 200)}: not a Greenhouse, Ashby, Lever, Workable, Workday or Eightfold jobs link "
                     "(write it as 'Company=https://...')")
                 continue
             kind, entry = hit

@@ -111,8 +111,8 @@ community-edited listing file. The scripts treat them as untrusted:
   the new host resolves to is public. The check is made when the redirect arrives; the connection that follows
   looks the name up again, so it narrows this path rather than closing it against a name server that changes
   its answer between the two. (`tests/test_fetchers.py`, `Redirects`.)
-- A link from a web search can't make someone else's site a company's board. Greenhouse, Ashby, Lever and
-  Workday links are recognized by those systems' own addresses. An Eightfold careers page has no such address,
+- A link from a web search can't make someone else's site a company's board. Greenhouse, Ashby, Lever, Workable
+  and Workday links are recognized by those systems' own addresses. An Eightfold careers page has no such address,
   so `find_boards.py --url` takes one only when its site is on `eightfold.ai` or on the company domain the link
   names, and stores only plain site names. Every stored field is printed as one clean line.
   (`test_eightfold_site_must_match_the_company_domain_it_names`,
@@ -138,9 +138,10 @@ community-edited listing file. The scripts treat them as untrusted:
 The scanner identifies itself with its own client name, `job-scanner/1.0`, rather than a browser's user agent;
 `JOB_SCANNER_CONTACT` adds the person's own contact if they want board operators to be able to reach them. It
 reads each Greenhouse, Ashby and Lever board with one request per run, through those three applicant-tracking
-systems' published job-board endpoints. Workday and Eightfold have no published listing API, so the scanner reads
-the JSON their career sites' own pages load: one search per search phrase (at most six), with fixed page limits
-(see the README's limits), plus one request for each posting whose title matches. Requests to one such board are
+systems' published job-board endpoints, and each Workable board with one request to the public listing its jobs
+widget uses. Workday and Eightfold have no published listing API, so the scanner reads the JSON their career
+sites' own pages load: one search per search phrase (at most six), with fixed page limits (see the README's
+limits), plus one request for each posting whose title matches. Requests to one such board are
 spaced half a second apart, and a board that answers HTTP 403 or 429 is left alone for the rest of the run and
 counted as failed, so a refusal never looks like its jobs closing. (`test_a_board_that_refuses_stops_at_once`,
 `test_a_board_that_says_too_many_requests_closes_nothing`.)

@@ -1,0 +1,57 @@
+{
+ "name": "Kestrel Maps",
+ "description": "<p>Kestrel Maps builds route planning tools.</p>",
+ "jobs": [
+  {
+   "title": "Product Analyst",
+   "shortcode": "A1B2C3D4E5",
+   "employment_type": "Full-time",
+   "telecommuting": false,
+   "url": "https://apply.workable.com/j/A1B2C3D4E5",
+   "published_on": "2027-01-25",
+   "created_at": "2027-01-24",
+   "country": "United States",
+   "city": "Pittsburgh",
+   "state": "Pennsylvania",
+   "locations": [{"country": "United States", "countryCode": "US", "city": "Pittsburgh", "region": "Pennsylvania", "hidden": false}],
+   "description": "<p>You will own the funnel metrics for our planning app.</p><ul><li>3+ years of experience in product analytics</li></ul><p>The salary range for this role is $110,000 - $130,000 per year.</p>"
+  },
+  {
+   "title": "Data Analyst",
+   "shortcode": "F6G7H8J9K0",
+   "employment_type": "Full-time",
+   "telecommuting": "True",
+   "url": "https://apply.workable.com/j/F6G7H8J9K0",
+   "published_on": "2027-01-30",
+   "country": "United States",
+   "city": "",
+   "state": "",
+   "locations": [{"country": "United States", "countryCode": "US", "city": "", "region": null, "hidden": false}],
+   "description": "<p>Work with our map data team from anywhere in the US.</p>"
+  },
+  {
+   "title": "Product Analyst",
+   "shortcode": "L1M2N3P4Q5",
+   "employment_type": "Contract",
+   "telecommuting": true,
+   "url": "https://apply.workable.com/j/L1M2N3P4Q5",
+   "published_on": "2027-01-28",
+   "country": "United States",
+   "locations": [{"country": "United States", "countryCode": "US", "city": "", "region": null, "hidden": false}],
+   "description": "<p>A six-month contract.</p>"
+  },
+  {
+   "title": "Senior Data Analyst",
+   "shortcode": "R6S7T8V9W0",
+   "employment_type": "Full-time",
+   "telecommuting": false,
+   "url": "https://apply.workable.com/j/R6S7T8V9W0",
+   "published_on": "2027-01-29",
+   "country": "United Kingdom",
+   "city": "London",
+   "state": "England",
+   "locations": [{"country": "United Kingdom", "countryCode": "GB", "city": "London", "region": "England", "hidden": false}],
+   "description": "<p>Based in our London office.</p>"
+  }
+ ]
+}

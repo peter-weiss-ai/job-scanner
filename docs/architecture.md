@@ -14,7 +14,7 @@ flowchart LR
     settings[("settings.json")] --> scan
     boards[("boards.json")] --> scan
     claude -- runs --> scan["scan.py"]
-    scan -- "GET or POST, JSON only" --> sources["Greenhouse, Ashby, Lever,<br/>Workday, Eightfold, listing feeds"]
+    scan -- "GET or POST, JSON only" --> sources["Greenhouse, Ashby, Lever, Workable,<br/>Workday, Eightfold, listing feeds"]
     scan <--> state[("state.json")]
     scan --> out[("report.json, report.md,<br/>matches.csv")]
     claude -- runs --> report["report.py"]
@@ -80,6 +80,7 @@ suffix removed, so the same job linked two ways is one posting.
 | Greenhouse | `GET https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Official, public Job Board API |
 | Ashby | `GET https://api.ashbyhq.com/posting-api/job-board/{board}?includeCompensation=true` | Official, public posting API |
 | Lever | `GET https://api.lever.co/v0/postings/{board}?mode=json` | Official, public postings API |
+| Workable | `GET https://apply.workable.com/api/v1/widget/accounts/{account}?details=true` | The public listing behind Workable's embeddable jobs widget, one request per board |
 | Workday | `POST https://{host}/wday/cxs/{tenant}/{site}/jobs` (a search), then `GET` of each matching posting | The JSON the career site's own pages load; Workday doesn't publish it as an API |
 | Eightfold | `GET https://{host}/api/apply/v2/jobs?domain=...&query=...` (a search), then `GET` of each matching posting | The JSON the career site's own pages load; Eightfold doesn't publish it as an API |
 | Listing feed | `GET` of a JSON array, such as the SimplifyJobs internship list on `raw.githubusercontent.com` | A public file kept by a community project |

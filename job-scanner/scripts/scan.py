@@ -479,6 +479,12 @@ def job_id(company, url):
     m = UUID_RE.search(p.path)
     if m:
         return m.group(0).lower()
+    host = p.netloc.lower().rsplit("@", 1)[-1].split(":")[0]
+    if host == "workable.com" or host.endswith(".workable.com"):
+        # a Workable shortcode names one posting across all of Workable: /j/<code> and /<account>/j/<code>/ match
+        wk = re.search(r"/j/([0-9A-Za-z]{6,})(?:/|$)", p.path)
+        if wk:
+            return "workable:" + wk.group(1).upper()
     gh = urllib.parse.parse_qs(p.query).get("gh_jid") or re.findall(r"/jobs/(\d{6,})(?:/|$)", p.path)
     return f"{norm(company)}:{gh[0]}" if gh else None
 
@@ -515,7 +521,7 @@ def check_host(host):
 
 
 # ---------- the sources ----------
-BOARD_FIELDS = {"greenhouse": 2, "ashby": 2, "lever": 2, "workday": 4, "eightfold": 3}
+BOARD_FIELDS = {"greenhouse": 2, "ashby": 2, "lever": 2, "workable": 2, "workday": 4, "eightfold": 3}
 
 
 def source_id(kind, entry):
@@ -632,7 +638,8 @@ class Scanner:
         return role
 
     # Each fetcher returns a list of role dicts. Greenhouse, Ashby and Lever publish these endpoints for exactly
-    # this use; Workday and Eightfold are the career sites' own JSON endpoints and are not documented.
+    # this use, and Workable's is the public one behind its embeddable jobs widget; Workday and Eightfold are the
+    # career sites' own JSON endpoints and are not documented.
     def greenhouse(self, name, slug):
         out = []
         for j in self.fetch(f"https://boards-api.greenhouse.io/v1/boards/{q(slug)}/jobs?content=true").get("jobs") or []:
@@ -688,6 +695,34 @@ class Scanner:
                 iv = sr.get("interval") or ""
                 pay = (sr["min"], sr.get("max") or sr["min"], "hour" if "hour" in iv else "month" if "month" in iv else "year")
             out.append(self.finish(r, body, pay, j.get("createdAt")))
+        return out
+
+    def workable(self, name, slug):
+        # One request: with details=true the widget listing carries each posting's description, so pay is read from
+        # that text. Workable's per-posting endpoint would add structured salary fields, at one request per posting.
+        out = []
+        d = self.fetch(f"https://apply.workable.com/api/v1/widget/accounts/{q(slug)}?details=true")
+        if not isinstance(d, dict) or not isinstance(d.get("jobs"), list):
+            raise ValueError("expected a list of jobs")
+        for j in d["jobs"]:
+            if not isinstance(j, dict):
+                continue
+            places = [", ".join(str(x).strip() for x in (l.get("city"), l.get("region") or l.get("state"), l.get("country"))
+                                if isinstance(x, str) and x.strip())
+                      for l in j.get("locations") or [] if isinstance(l, dict) and not l.get("hidden")]
+            top = ", ".join(str(j.get(k)).strip() for k in ("city", "state", "country") if isinstance(j.get(k), str) and j.get(k).strip())
+            loc = " | ".join(dict.fromkeys(x for x in places + [top] if x))
+            # telecommuting arrives as true/false, and in some accounts as the text "True"/"False"
+            remote = str(j.get("telecommuting")).strip().lower() == "true"
+            tag = " [Remote]" if remote and "remote" not in loc.lower() else ""
+            code = j.get("shortcode") if isinstance(j.get("shortcode"), str) else ""
+            url = (f"https://apply.workable.com/{q(slug)}/j/{q(code)}/" if re.fullmatch(r"[A-Za-z0-9]+", code)
+                   else j.get("url") or "")
+            r = self.consider(name, j.get("title"), loc + tag, url, ats_type=j.get("employment_type") or "",
+                              remote_flag=remote)
+            if not r:
+                continue
+            out.append(self.finish(r, text_of(j.get("description")), None, j.get("published_on") or j.get("created_at")))
         return out
 
     def search_queries(self):

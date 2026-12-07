@@ -56,6 +56,14 @@ class FromUrl(unittest.TestCase):
         self.assertEqual(fb.from_url("H", "https://careers.harborrobotics.example/careers?domain=harborrobotics.example"),
                          ("eightfold", ["H", "careers.harborrobotics.example", "harborrobotics.example"]))
 
+    def test_workable_links(self):
+        want = ("workable", ["K", "kestrelmaps"])
+        self.assertEqual(fb.from_url("K", "https://apply.workable.com/kestrelmaps/"), want)
+        self.assertEqual(fb.from_url("K", "https://apply.workable.com/kestrelmaps/j/A1B2C3D4E5/"), want)
+        self.assertEqual(fb.from_url("K", "https://apply.workable.com/api/v1/widget/accounts/kestrelmaps"), want)
+        self.assertIsNone(fb.from_url("K", "https://apply.workable.com/j/A1B2C3D4E5"), "a short link names no account")
+        self.assertIsNone(fb.from_url("K", "https://apply.workable.com.evil.example/kestrelmaps"))
+
     def test_eightfold_site_must_match_the_company_domain_it_names(self):
         ok = ("eightfold", ["H", "careers.harborrobotics.example", "harborrobotics.example"])
         self.assertEqual(fb.from_url("H", "https://careers.harborrobotics.example/careers/job/123?domain=harborrobotics.example"), ok)
@@ -188,6 +196,14 @@ class ByUrl(unittest.TestCase):
             self.assertEqual(lines[0], "Quill: lever quillanalytics (0 open jobs) (already listed)")
             self.assertEqual(code, 0)
 
+    def test_workable_link_is_checked_and_shows_the_account_name(self):
+        web = FakeWeb({"https://apply.workable.com/api/v1/widget/accounts/kestrelmaps": fixture("workable.json")})
+        with TempDir() as d:
+            code, lines, _ = run(d, "--url", "Kestrel Maps=https://apply.workable.com/kestrelmaps/j/A1B2C3D4E5/", fetch=web)
+            self.assertEqual(lines[0], "Kestrel Maps: workable kestrelmaps (4 open jobs; the board calls itself \"Kestrel Maps\")")
+            self.assertEqual(read(d / "boards.json"), {"workable": [["Kestrel Maps", "kestrelmaps"]]})
+            self.assertEqual(code, 0)
+
     def test_missing_and_failing_links_are_not_added(self):
         with TempDir() as d:
             code, lines, _ = run(d, "--url", "Quill=https://jobs.lever.co/nosuchboard")
@@ -197,7 +213,7 @@ class ByUrl(unittest.TestCase):
             _, lines, _ = run(d, "--url", "Quill=https://jobs.lever.co/quillanalytics", fetch=web)
             self.assertIn("couldn't be checked (HTTP 503)", lines[0])
             _, lines, _ = run(d, "--url", "Quill=https://careers.quill.example/jobs")
-            self.assertIn("not a Greenhouse, Ashby, Lever, Workday or Eightfold jobs link", lines[0])
+            self.assertIn("not a Greenhouse, Ashby, Lever, Workable, Workday or Eightfold jobs link", lines[0])
             self.assertFalse((d / "boards.json").exists())
 
     def test_an_eightfold_link_on_another_site_is_refused_in_one_line(self):
@@ -219,7 +235,7 @@ class ByUrl(unittest.TestCase):
     def test_a_link_that_cannot_be_parsed_is_one_line_not_a_traceback(self):
         with TempDir() as d:
             code, lines, err = run(d, "--url", "Quill=https://[not-an-address/careers?domain=quill.example")
-            self.assertIn("not a Greenhouse, Ashby, Lever, Workday or Eightfold jobs link", lines[0])
+            self.assertIn("not a Greenhouse, Ashby, Lever, Workable, Workday or Eightfold jobs link", lines[0])
             self.assertEqual((code, err), (1, ""))
 
     def test_stored_fields_are_printed_as_one_clean_line(self):
@@ -315,7 +331,7 @@ class StarterList(unittest.TestCase):
             total += len(entries)
         self.assertEqual(total, 62)
         self.assertEqual({k: len(data[k]) for k in fb.KINDS},
-                         {"greenhouse": 40, "ashby": 11, "lever": 1, "workday": 10, "eightfold": 0})
+                         {"greenhouse": 40, "ashby": 11, "lever": 1, "workable": 0, "workday": 10, "eightfold": 0})
 
     def test_starter_list_sectors(self):
         """The list's own record of how it was chosen: nine sectors, at most eight employers in each, and every

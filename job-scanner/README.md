@@ -73,8 +73,8 @@ closed, ask Claude for "the option that runs without Claude".
 ## Good to know
 
 - Your settings and history stay on your computer, in `~/job-scanner/`. Alert emails go only to your own address.
-- It reads company job boards hosted on Greenhouse, Ashby, Lever, Workday and Eightfold. A company that runs its
-  own careers site can't be scanned, and Claude tells you when one of yours is in that group.
+- It reads company job boards hosted on Greenhouse, Ashby, Lever, Workable, Workday and Eightfold. A company that
+  runs its own careers site can't be scanned, and Claude tells you when one of yours is in that group.
 - The starter list in this package has about 60 well-known employers from nine sectors, for tech, data and AI
   roles. It's optional; Claude offers it during setup if it fits your field.
 - Large employers on Workday and Eightfold are searched, not listed in full, so only the first results for each

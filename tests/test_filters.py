@@ -331,6 +331,11 @@ class Links(unittest.TestCase):
         self.assertEqual(scan.job_id("Northwind Labs", "https://example.com/careers?gh_jid=4100006"), "northwindlabs:4100006")
         self.assertEqual(scan.job_id("Northwind Labs", "https://example.com/northwind/jobs/4100006"), "northwindlabs:4100006")
         self.assertIsNone(scan.job_id("Contoso", "https://contoso.example/jobs/ml-intern"))
+        self.assertEqual(scan.job_id("Kestrel Maps", "https://apply.workable.com/kestrelmaps/j/a1b2c3d4e5/"),
+                         "workable:A1B2C3D4E5")
+        self.assertEqual(scan.job_id("Kestrel", "https://apply.workable.com/j/A1B2C3D4E5"), "workable:A1B2C3D4E5",
+                         "a feed's short link and the board's link are the same posting")
+        self.assertIsNone(scan.job_id("Contoso", "https://contoso.example/j/A1B2C3D4E5"), "only on Workable's own site")
 
     def test_web_url_only_http(self):
         from shared import web_url
