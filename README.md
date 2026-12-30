@@ -38,7 +38,7 @@ the only thing it sends, one email to the person's own address, is checked in co
 |---|---|
 | Starter list of company boards | 62 employers in nine sectors: Greenhouse 40, Ashby 11, Lever 1, Workday 10 |
 | Dependencies | Python standard library only |
-| Tests | 226, no internet access |
+| Tests | 237, no internet access |
 
 ## Quick start
 
@@ -120,7 +120,8 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 - **Published endpoints where they exist.** Greenhouse, Ashby and Lever are read through their public job-board
   APIs, and Workable through the public listing behind its embeddable jobs widget. Workday and Eightfold have no
   such API, so the scanner reads the JSON their career sites' own pages load, with fixed page limits and a pause
-  between requests, which means partial coverage of very large employers.
+  between requests, which means partial coverage of very large employers. Workday limits requests for a whole
+  group of servers rather than for each company, so boards that share a group are read one after another.
 - **Posting text is untrusted input.** It is cleaned of hidden characters, flattened to one line, escaped in
   `report.md` and the email, and read by patterns that run in linear time. The model is told it is data, and the
   code backs that up: a flagged posting can't be sent as a pick, and the mail password goes only to a known mail
@@ -133,7 +134,7 @@ lifecycle and which endpoints are official, is in [docs/architecture.md](docs/ar
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 231 tests without internet access (the HTTP getter's own tests use a
+`python3 -m unittest discover -s tests -v` runs 237 tests without internet access (the HTTP getter's own tests use a
 small server on 127.0.0.1). CI runs them on Python 3.10 and 3.13 on Linux; they also pass on 3.9 and 3.13 on macOS.
 They cover:
 
@@ -149,6 +150,8 @@ They cover:
   a board that refuses with HTTP 429 or loads only in part, a settings change, the age limit, `--baseline`,
   `--dry-run`, removed and renamed boards, board-versus-feed duplicates, atomic writes, and hostile text (formula
   cells, line breaks, non-web links);
+- request pacing: boards on one Workday server group are read one at a time, the waits after HTTP 429, and a group
+  that keeps refusing left alone;
 - hidden text, end to end: a posting carrying tag characters, zero-width characters, direction overrides and C1
   control codes goes through `scan.py`, `report.py` and `alert.py --dry-run`, and no such character reaches any
   output; the posting is flagged, its hidden link is dropped, and the title and visa filters still work. Text
@@ -179,6 +182,8 @@ and its per-system counts.
   can change without notice; a change shows up as that board failing, not as wrong results. The starter list has no
   Eightfold board because the large sites tried answered HTTP 403; one can still be added with
   `find_boards.py --url`, if its careers page is on `eightfold.ai` or on the company domain its link names.
+- Workday boards are read slowly on purpose (two seconds between requests to one server group), so a scan with
+  several of them takes minutes rather than seconds.
 - Name lookup in `find_boards.py` only finds Greenhouse, Ashby and Lever boards. Ashby and Lever don't state a
   company name, so a guessed board is confirmed by its postings mentioning the company, which a namesake can also
   pass; the tool prints the evidence.

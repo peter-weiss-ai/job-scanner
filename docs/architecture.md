@@ -93,12 +93,17 @@ or `https`, never from `https` down to `http`, and to a host other than the one 
 address that host resolves to is public (not loopback, private, link-local, reserved or multicast), so a board
 can't send the scanner to this computer or the local network.
 
-A Workday or Eightfold board takes many requests, so they are spaced half a second apart, and the search phrases
-are capped at six. The board counts as failed for that run if it answers any request with HTTP 403 or 429 (the
-scanner stops there and then) or takes more than 600 seconds in all, so it is never treated as loaded with only
-part of its jobs. When a Workday posting can't be opened for another reason, the board's other postings are still
-reported, but nothing from that board is closed that run. `find_boards.py` uses the same three official endpoints
-to look a company up by name, with a short pause between requests.
+A Workday or Eightfold board takes many requests, so they are spaced out, and the search phrases are capped at
+six. Workday counts requests for a whole server group (`wd1`, `wd5` and so on), not for each company, so the
+boards of one group are read one after another with two seconds between requests, while other groups and systems
+are read alongside. An Eightfold site is a group of its own, with half a second between requests. After an HTTP
+429 ("too many requests") the whole group stays quiet for 45 seconds, then for 90 after a second one; a third
+ends it for that run, and the group's remaining boards are not asked. A board counts as failed for the run if its
+group ends that way, if it answers a request with HTTP 403 (the scanner stops there and then), or if it takes
+more than 600 seconds from its turn, so it is never treated as loaded with only part of its jobs. When a Workday
+posting can't be opened for another reason, the board's other postings are still reported, but nothing from that
+board is closed that run. `find_boards.py` uses the same three official endpoints to look a company up by name,
+with a short pause between requests.
 
 ## Files
 

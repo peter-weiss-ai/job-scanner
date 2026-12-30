@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import contextlib
 import copy
 import csv
 import datetime as dt
@@ -25,6 +26,7 @@ import json
 import math
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -36,8 +38,10 @@ WORKERS = 10  # boards read at the same time
 WORKDAY_PAGE = 20  # Workday returns at most 20 results per search; one page is read for each search term
 EIGHTFOLD_PAGE, EIGHTFOLD_MAX = 10, 50  # Eightfold: pages of 10, at most 50 results for each search term
 MAX_SEARCH_TERMS = 6  # search phrases for Workday and Eightfold; each one is another round of requests to every board
-BOARD_PAUSE = 0.5  # seconds between two requests to one Workday or Eightfold board, which take many requests each
-REFUSED = (403, 429)  # a board that answers a request with these is refusing the scanner: it stops at once
+EIGHTFOLD_PAUSE = 0.5  # seconds between two requests to one Eightfold board, which takes many requests
+WORKDAY_PAUSE = 2  # the same for Workday, counted over every board on one server group (see ServerGroup)
+RATE_LIMIT_WAITS = (45, 90)  # seconds to stay quiet after "too many requests" (HTTP 429); used up once per run
+REFUSED = (403, 429)  # a board that still answers with these is refusing the scanner: nothing more is asked of it
 HTML_LIMIT = 300_000  # characters of a posting's HTML that are read; real postings are a few thousand
 PARSE_LIMIT = 100_000  # characters of a posting's text that the pay and requirement patterns read
 PRUNE_AFTER_DAYS = 180  # a posting that closed this long ago is forgotten, so state.json doesn't grow for ever
@@ -568,28 +572,60 @@ class PartialBoard(Exception):
         self.roles = roles
 
 
+class ServerGroup:
+    """The servers that count requests together. Workday counts them for a whole group (wd1, wd5, ...), not for each
+    company, so ten boards read side by side look like one client asking ten times too fast. The boards of one group
+    are therefore read one after another, and share one pause and one set of waits."""
+
+    def __init__(self, waits):
+        self.lock = threading.Lock()
+        self.asked = False  # whether a request has been sent this run
+        self.waits = list(waits)
+        self.refused = False  # still refusing after the waits: not asked again this run
+
+
 class Scanner:
     """Reads the sources and keeps the postings that pass the settings' filters. `fetch` is the one function that
     touches the network (shared.get); tests pass a stand-in that serves saved payloads, and with a stand-in there is
-    no pause between requests unless the test asks for one."""
+    no pause between requests, and no wait after a refusal, unless the test asks for one."""
 
-    def __init__(self, settings, fetch=None, clock=time.monotonic, sleep=time.sleep, pause=None):
+    def __init__(self, settings, fetch=None, clock=time.monotonic, sleep=time.sleep, pause=None, waits=None):
         self.s = settings
         self.fetch = fetch or get
         self.clock = clock
         self.sleep = sleep
-        self.pause = (BOARD_PAUSE if fetch is None else 0) if pause is None else pause
+        self.workday_pause = (WORKDAY_PAUSE if fetch is None else 0) if pause is None else pause
+        self.eightfold_pause = (EIGHTFOLD_PAUSE if fetch is None else 0) if pause is None else pause
+        self.waits = (RATE_LIMIT_WAITS if fetch is None else ()) if waits is None else waits
+        self.groups, self.groups_lock = {}, threading.Lock()
 
-    def spaced(self):
-        """A fetch for a board that takes many requests: from the second request on, it waits BOARD_PAUSE first."""
-        first = [True]
+    @contextlib.contextmanager
+    def turn(self, key, pause):
+        """Waits until no other board of the server group `key` is being read, then gives a fetch for this one. It
+        pauses between requests. After an HTTP 429 it stays quiet for the group's next wait and asks again; once the
+        waits are used up, the refusal stands for every board in the group for the rest of the run."""
+        with self.groups_lock:
+            group = self.groups.setdefault(key, ServerGroup(self.waits))
 
-        def fetch(*args, **kw):
-            if self.pause and not first[0]:
-                self.sleep(self.pause)
-            first[0] = False
-            return self.fetch(*args, **kw)
-        return fetch
+        def fetch(url, **kw):
+            while True:
+                if group.refused:
+                    raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+                if group.asked and pause:
+                    self.sleep(pause)
+                group.asked = True
+                try:
+                    return self.fetch(url, **kw)
+                except urllib.error.HTTPError as e:
+                    if e.code != 429:
+                        raise
+                    if not group.waits:
+                        group.refused = True
+                        raise
+                self.sleep(group.waits.pop(0))
+
+        with group.lock:
+            yield fetch
 
     def deadline(self):
         """A check to call between requests to one board. Past SOURCE_DEADLINE it raises, so the board counts as
@@ -733,8 +769,12 @@ class Scanner:
 
     def workday(self, name, host, tenant, site):
         host = check_host(host)
+        with self.turn(host.split(".", 1)[-1].lower(), self.workday_pause) as fetch:  # acme.wd5.example -> wd5.example
+            return self.read_workday(name, host, tenant, site, fetch)
+
+    def read_workday(self, name, host, tenant, site, fetch):
         base = f"https://{host}/wday/cxs/{q(tenant)}/{q(site)}"
-        out, seen, check, fetch = [], set(), self.deadline(), self.spaced()
+        out, seen, check = [], set(), self.deadline()  # the clock starts at this board's turn, not in the queue
         failed, reason = 0, ""
         for query in self.search_queries():
             check()
@@ -772,7 +812,11 @@ class Scanner:
 
     def eightfold(self, name, host, domain):
         host = check_host(host)
-        out, seen, check, fetch = [], set(), self.deadline(), self.spaced()
+        with self.turn(host.lower(), self.eightfold_pause) as fetch:
+            return self.read_eightfold(name, host, domain, fetch)
+
+    def read_eightfold(self, name, host, domain, fetch):
+        out, seen, check = [], set(), self.deadline()
         for query in self.search_queries():
             for start in range(0, EIGHTFOLD_MAX, EIGHTFOLD_PAGE):
                 check()

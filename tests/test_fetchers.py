@@ -199,9 +199,108 @@ class Workday(unittest.TestCase):
 
     def test_the_pause_is_on_for_the_real_network_only(self):
         settings = full_time().s
-        self.assertEqual(scan.Scanner(settings).pause, scan.BOARD_PAUSE)
-        self.assertEqual(scan.Scanner(settings, fetch=FakeWeb({})).pause, 0)
-        self.assertGreaterEqual(scan.BOARD_PAUSE, 0.5)
+        real, fake = scan.Scanner(settings), scan.Scanner(settings, fetch=FakeWeb({}))
+        self.assertEqual((real.workday_pause, real.eightfold_pause, real.waits),
+                         (scan.WORKDAY_PAUSE, scan.EIGHTFOLD_PAUSE, scan.RATE_LIMIT_WAITS))
+        self.assertEqual((fake.workday_pause, fake.eightfold_pause, fake.waits), (0, 0, ()))
+        self.assertGreaterEqual(scan.WORKDAY_PAUSE, 2)
+        self.assertGreaterEqual(scan.EIGHTFOLD_PAUSE, 0.5)
+
+
+class RateLimits(unittest.TestCase):
+    """Boards on one Workday server group are read in turn, and share what a "too many requests" answer costs."""
+    BOARD = ["Tidewater Bank", WD_HOST, "tidewaterbank", "TidewaterCareers"]
+    NEIGHBOR = ["Fabrikam", "fabrikam.wd5.myworkdayjobs.example", "fabrikam", "Careers"]  # wd5, like Tidewater
+    ELSEWHERE = ["Contoso", "contoso.wd1.myworkdayjobs.example", "contoso", "Careers"]
+
+    def scanner(self, refusals, waits=(45, 90)):
+        """A scanner whose network answers 429 to the first `refusals` requests on wd5, and its record of sleeps."""
+        left, slept = [refusals], []
+
+        def limited(answer):
+            def reply(url, data):
+                if left[0]:
+                    left[0] -= 1
+                    raise helpers.http_error(url, 429)
+                return answer(url, data) if callable(answer) else answer
+            return reply
+        web = FakeWeb({WD_BASE + "/jobs": limited(fixture("workday_search.json")),
+                       WD_BASE + "/job/": limited(helpers.workday_posting),
+                       f"https://{self.NEIGHBOR[1]}/": limited({"jobPostings": []}),
+                       f"https://{self.ELSEWHERE[1]}/": {"jobPostings": []}})
+        return scan.Scanner(full_time().s, fetch=web, sleep=slept.append, waits=waits), web, slept
+
+    def test_waits_and_asks_again(self):
+        sc, web, slept = self.scanner(2)
+        src, roles, err = sc.run_source(("workday", self.BOARD))
+        self.assertEqual((len(roles), err), (2, None), "the board loads whole once the group answers again")
+        self.assertEqual(slept, [45, 90])
+
+    def test_a_group_that_keeps_refusing_is_left_alone(self):
+        sc, web, slept = self.scanner(99)
+        self.assertEqual(sc.run_source(("workday", self.BOARD))[1:], ([], "workday:tidewaterbank/TidewaterCareers: HTTP 429"))
+        self.assertEqual((slept, len(web.calls)), ([45, 90], 3))
+        self.assertEqual(sc.run_source(("workday", self.NEIGHBOR))[1:], ([], "workday:fabrikam/Careers: HTTP 429"))
+        self.assertEqual((slept, len(web.calls)), ([45, 90], 3), "its neighbor fails without another request or wait")
+        self.assertIsNone(sc.run_source(("workday", self.ELSEWHERE))[2], "another group is still read")
+
+    def test_a_refusal_other_than_429_is_not_shared_or_retried(self):
+        sc, web, slept = self.scanner(0)
+        web.routes[WD_BASE + "/jobs"] = helpers.http_error(WD_BASE, 403)
+        self.assertEqual(sc.run_source(("workday", self.BOARD))[2], "workday:tidewaterbank/TidewaterCareers: HTTP 403")
+        self.assertEqual((slept, len(web.calls)), ([], 1))
+        self.assertIsNone(sc.run_source(("workday", self.NEIGHBOR))[2])
+
+    def test_the_pause_carries_over_to_the_next_board_of_the_group(self):
+        sc, web, slept = self.scanner(0)
+        sc.workday_pause = 2
+        sc.workday(*self.NEIGHBOR)
+        first = len(web.calls)
+        self.assertEqual(slept, [2] * (first - 1))
+        sc.workday(*self.BOARD)
+        self.assertEqual(slept, [2] * (len(web.calls) - 1), "only the group's very first request has no pause")
+        slept.clear()
+        sc.workday(*self.ELSEWHERE)
+        self.assertEqual(len(slept), 1, "another group starts afresh: two searches, one pause")
+
+    def test_boards_of_one_group_are_read_one_at_a_time(self):
+        guard, reading, overlaps = threading.Lock(), {}, []
+        both = threading.Barrier(2)  # met only if one board from each group is being read at the same moment
+
+        def fetch(url, data=None, headers=None, timeout=None):
+            group = url.split("/")[2].split(".", 1)[1]
+            with guard:
+                reading[group] = reading.get(group, 0) + 1
+                if reading[group] > 1:
+                    overlaps.append(group)
+            if "tidewater" in url or "contoso" in url:
+                met.append(both.wait(timeout=10))
+            time.sleep(0.005)
+            with guard:
+                reading[group] -= 1
+            return {"jobPostings": []}
+        met = []
+        sc = scan.Scanner(full_time().s, fetch=fetch)
+        boards = [self.BOARD, self.ELSEWHERE, self.NEIGHBOR]
+        threads = [threading.Thread(target=sc.workday, args=b) for b in boards]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(20)
+        self.assertEqual(overlaps, [])
+        self.assertEqual(len(met), 4, "different groups are read side by side")
+
+    def test_waiting_for_a_turn_does_not_use_up_a_boards_time(self):
+        now = [0.0]
+        sc = scan.Scanner(full_time().s, fetch=lambda *a, **k: {"jobPostings": []}, clock=lambda: now[0])
+        with sc.turn("wd5.myworkdayjobs.example", 0):
+            t = threading.Thread(target=lambda: got.append(sc.run_source(("workday", self.BOARD))))
+            got = []
+            t.start()
+            time.sleep(0.05)
+            now[0] = scan.SOURCE_DEADLINE * 2.0
+        t.join(20)
+        self.assertEqual(got[0][1:], ([], None))
 
 
 class Eightfold(unittest.TestCase):

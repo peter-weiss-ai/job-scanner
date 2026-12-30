@@ -119,9 +119,10 @@ Do these in order; each is one command.
 
 ### 3. Run the first scan
 
-Run `python3 <skill>/scripts/scan.py`, then `python3 <skill>/scripts/report.py`. If the internship list is on,
-check with `report.py --sources` that it loaded; if it failed, its address has probably changed for the new
-season (see "A new season" below).
+Run `python3 <skill>/scripts/scan.py`, then `python3 <skill>/scripts/report.py`. With Workday boards on the list a
+scan can take several minutes, because those are read slowly on purpose: allow it 10 minutes, or run it in the
+background, and don't start a second one meanwhile. If the internship list is on, check with
+`report.py --sources` that it loaded; if it failed, its address has probably changed for the new season (see "A new season" below).
 
 `report.py` prints the counts and then the postings, numbered, one line each. They are grouped: `local` (their
 places, in their order of preference), then `remote`, then `us_wide` (posted as "United States" with no city,
@@ -171,7 +172,8 @@ scanned, when the next run is, and how they will hear about it.
 ## Running a scan (on request or from the schedule)
 
 1. Read `~/job-scanner/settings.json`.
-2. Run `python3 <skill>/scripts/scan.py`, then `python3 <skill>/scripts/report.py`. Don't open `report.json`
+2. Run `python3 <skill>/scripts/scan.py` (allow it 10 minutes, as for the first scan), then
+   `python3 <skill>/scripts/report.py`. Don't open `report.json`
    directly: after a first scan or a settings change it can hold a thousand postings. A source that failed to
    load is retried next run and its jobs are left alone, so one failure needs no action. If the same company
    fails every run, it has probably moved. With the user in the chat, find its new board with `find_boards.py`,

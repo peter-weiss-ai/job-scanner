@@ -141,7 +141,10 @@ reads each Greenhouse, Ashby and Lever board with one request per run, through t
 systems' published job-board endpoints, and each Workable board with one request to the public listing its jobs
 widget uses. Workday and Eightfold have no published listing API, so the scanner reads the JSON their career
 sites' own pages load: one search per search phrase (at most six), with fixed page limits (see the README's
-limits), plus one request for each posting whose title matches. Requests to one such board are
-spaced half a second apart, and a board that answers HTTP 403 or 429 is left alone for the rest of the run and
-counted as failed, so a refusal never looks like its jobs closing. (`test_a_board_that_refuses_stops_at_once`,
+limits), plus one request for each posting whose title matches. Workday limits requests for a group of servers, not
+for each company, so its boards are read one at a time within a group, two seconds between requests; an Eightfold
+site gets half a second. HTTP 429 means "too fast", so the scanner stays quiet for 45 and then 90 seconds before it
+asks that group again, and leaves the group alone for the rest of the run if it still refuses. HTTP 403 means no,
+and is not retried. Either way the board is counted as failed, so a refusal never looks like its jobs closing. (`test_a_board_that_refuses_stops_at_once`,
+`test_a_group_that_keeps_refusing_is_left_alone`, `test_boards_of_one_group_are_read_one_at_a_time`,
 `test_a_board_that_says_too_many_requests_closes_nothing`.)
